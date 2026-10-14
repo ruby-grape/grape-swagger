@@ -2,11 +2,11 @@
 
 #### Features
 
-* Your contribution here.
+* [#999](https://github.com/ruby-grape/grape-swagger/pull/999): Extract per-route documentation rules into `GrapeSwagger::DocMethods::RouteRules`; Swagger 2.0 output now emits `x-nullable` for parameters documented with `documentation: { nullable: true }`, accepts a hash for `license:`, and exposes `GrapeSwagger.schema_name_generator=` - [@numbata](https://github.com/numbata).
 
 #### Fixes
 
-* Your contribution here.
+* [#999](https://github.com/ruby-grape/grape-swagger/pull/999): Stop listing hidden properties in a definition's `required` in Swagger 2.0 output - [@numbata](https://github.com/numbata).
 
 ### 2.3.1 (2026-12-27)
 

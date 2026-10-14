@@ -6,9 +6,13 @@ require_relative 'request_param_parsers/headers'
 require_relative 'request_param_parsers/route'
 require_relative 'request_param_parsers/body'
 require_relative 'token_owner_resolver'
+require_relative 'doc_methods/route_rules'
 
 module Grape
   class Endpoint # rubocop:disable Metrics/ClassLength
+    # Kept for code that refers to it; RouteRules owns the rule.
+    SUPPORTS_CONSUMES = GrapeSwagger::DocMethods::RouteRules::SUPPORTS_CONSUMES
+
     def content_types_for(target_class)
       content_types = (target_class.content_types || {}).values
 
@@ -61,10 +65,14 @@ module Grape
     # sub-objects of info object
     # license
     def license_object(infos)
-      {
-        name: infos.delete(:license),
-        url: infos.delete(:license_url)
-      }.delete_if { |_, value| value.blank? }
+      license = infos.delete(:license)
+      license_url = infos.delete(:license_url)
+
+      # Accepts a string name, or a hash with name and url (string or symbol keys).
+      # Note: identifier is OAS 3.1 only, not included in Swagger 2.0 output
+      license = license.with_indifferent_access if license.is_a?(Hash)
+      name, url = license.is_a?(Hash) ? [license[:name], license[:url]] : [license, nil]
+      { name: name, url: url || license_url }.delete_if { |_, value| value.blank? }
     end
 
     # contact
@@ -154,19 +162,11 @@ module Grape
     end
 
     def produces_object(route, format)
-      produces = route.produces
-      return ['application/octet-stream'] if file_response?(route.success) && !produces.present?
-
-      route_mime_types = GrapeSwagger::DocMethods::ProducesConsumes.call(produces) if produces.present?
-      route_mime_types.presence || GrapeSwagger::DocMethods::ProducesConsumes.call(format)
+      GrapeSwagger::DocMethods::RouteRules.produces(route, format)
     end
 
-    SUPPORTS_CONSUMES = %i[post put patch].freeze
-
     def consumes_object(route, format)
-      return unless SUPPORTS_CONSUMES.include?(route.request_method.downcase.to_sym)
-
-      GrapeSwagger::DocMethods::ProducesConsumes.call(route.settings.dig(:description, :consumes) || format)
+      GrapeSwagger::DocMethods::RouteRules.consumes(route, format)
     end
 
     def params_object(route, options, path, consumes)
@@ -256,34 +256,13 @@ module Grape
     end
 
     def tag_object(route, path)
-      version = GrapeSwagger::DocMethods::Version.get(route)
-      version = Array(version)
-      prefix = route.prefix.to_s.split('/').reject(&:empty?)
-      Array(
-        path.split('{')[0].split('/').reject(&:empty?).delete_if do |i|
-          prefix.include?(i) || version.map(&:to_s).include?(i)
-        end.first
-      ).presence
+      GrapeSwagger::DocMethods::RouteRules.derived_tags(route, path)
     end
 
     private
 
     def default_code_from_route(route)
-      # `route.default` is OrderedOptions / Hash#default, not the desc key. Grape < 4 keeps
-      # `desc ..., default:` under settings[:description][:default] instead of remapping it to
-      # `default_response`; drop this fallback with `default:` in grape-swagger 3.0.
-      entity = route.default_response || route.settings.dig(:description, :default)
-      return [] if entity.nil?
-
-      default_code = { code: 'default', message: 'Default Response' }
-      if entity.is_a?(Hash)
-        default_code[:message] = entity[:message] || default_code[:message]
-        default_code[:model] = entity[:model] if entity[:model].present?
-      else
-        default_code[:model] = entity
-      end
-
-      [default_code]
+      [GrapeSwagger::DocMethods::RouteRules.default_response_code(route)].compact
     end
 
     def build_delete_response(memo, value)
@@ -380,7 +359,7 @@ module Grape
     end
 
     def file_response?(value)
-      value.to_s.casecmp('file').zero?
+      GrapeSwagger::DocMethods::RouteRules.file_response?(value)
     end
 
     def build_file_response(memo)
@@ -440,23 +419,11 @@ module Grape
     end
 
     def hidden?(route, options)
-      route_hidden = route.settings.try(:[], :swagger).try(:[], :hidden)
-      hidden_val = route.hidden
-      route_hidden = hidden_val unless hidden_val.nil?
-      evaluate_hidden(route_hidden, lazy_token_owner(options))
+      GrapeSwagger::DocMethods::RouteRules.hidden_route?(route, lazy_token_owner(options))
     end
 
     def hidden_parameter?(value, token_owner)
-      return false if value[:required]
-
-      evaluate_hidden(value.dig(:documentation, :hidden), token_owner)
-    end
-
-    def evaluate_hidden(hidden, token_owner)
-      return hidden unless hidden.is_a?(Proc)
-      return hidden.call unless token_owner
-
-      GrapeSwagger::TokenOwnerResolver.evaluate_proc(hidden, token_owner.call)
+      GrapeSwagger::DocMethods::RouteRules.hidden_parameter?(value, token_owner)
     end
 
     # Resolves the token owner at most once, and only if a hidden proc asks for it.

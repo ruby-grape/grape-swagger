@@ -34,6 +34,7 @@
 * [#993](https://github.com/ruby-grape/grape-swagger/pull/993): Add Grape 4.0.0 to the CI test matrix and raise the Gemfile's default `grape` upper bound from `< 4.0` to `< 5.0`, matching the gemspec's already-declared support range - [@numbata](https://github.com/numbata).
 * [#994](https://github.com/ruby-grape/grape-swagger/pull/994): Publish a GitHub Release with CHANGELOG notes whenever a version tag is pushed - [@numbata](https://github.com/numbata).
 * [#1028](https://github.com/ruby-grape/grape-swagger/pull/1028): Update development dependencies: `commonmarker` to 3.0 and `git` to 6, and drop the `git` pin comment now that Danger 9.6.2 supports it - [@dblock](https://github.com/dblock).
+* [#1005](https://github.com/ruby-grape/grape-swagger/pull/1005): Validate generated OpenAPI 3.x documents against the official meta-schemas in the specs - [@numbata](https://github.com/numbata).
 * Your contribution here.
 
 ### 2.2.0 (2026-08-06)

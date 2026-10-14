@@ -48,6 +48,11 @@ module GrapeSwagger
           ProducesConsumes.call(route.settings.dig(:description, :consumes) || format)
         end
 
+        # Explicit route tags win; otherwise the first path segment that is not a prefix or version.
+        def tag_names(route, path)
+          route.tags.presence || derived_tags(route, path)
+        end
+
         # The first path segment that is not a prefix or version.
         def derived_tags(route, path)
           version = Array(Version.get(route)).map(&:to_s)

@@ -4,6 +4,7 @@
 
 * [#1017](https://github.com/ruby-grape/grape-swagger/pull/1017): Release through the manual Release workflow with `ruby-gem-release` and RubyGems Trusted Publishing, replacing the tag-triggered GitHub Release workflow and local `rake release` - [@numbata](https://github.com/numbata).
 * [#999](https://github.com/ruby-grape/grape-swagger/pull/999): Extract per-route documentation rules into `GrapeSwagger::DocMethods::RouteRules`; Swagger 2.0 output now emits `x-nullable` for parameters documented with `documentation: { nullable: true }`, accepts a hash for `license:`, and exposes `GrapeSwagger.schema_name_generator=` - [@numbata](https://github.com/numbata).
+* [#1000](https://github.com/ruby-grape/grape-swagger/pull/1000): Add a version-neutral OpenAPI document model and OpenAPI 3.0/3.1 exporters (not yet reachable from `add_swagger_documentation`) - [@numbata](https://github.com/numbata).
 * Your contribution here.
 
 #### Fixes

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'uri'
+
 module GrapeSwagger
   module DocMethods
     # Builds output from routes in either Swagger 2.0 or OpenAPI 3.x format
@@ -51,7 +53,32 @@ module GrapeSwagger
           )
           spec = builder.build(combi_routes)
 
+          oas31 = GrapeSwagger::Exporter.for_version(version) == GrapeSwagger::Exporter::OAS31
+          if oas31
+            apply_oas31_options(spec, options)
+          elsif options[:webhooks] || options[:json_schema_dialect]
+            warn "grape-swagger: webhooks and json_schema_dialect need openapi_version '3.1'; ignored for '#{version}'"
+          end
+
           GrapeSwagger::Exporter.export(spec, version: version)
+        end
+
+        def apply_oas31_options(spec, options)
+          dialect = options[:json_schema_dialect]
+          if dialect
+            unless absolute_uri?(dialect)
+              raise ArgumentError, "json_schema_dialect must be an absolute URI, got #{dialect.inspect}"
+            end
+
+            spec.json_schema_dialect = dialect
+          end
+          Webhooks.apply(spec, options[:webhooks]) if options[:webhooks]
+        end
+
+        def absolute_uri?(value)
+          URI.parse(value.to_s).absolute?
+        rescue URI::InvalidURIError
+          false
         end
       end
     end

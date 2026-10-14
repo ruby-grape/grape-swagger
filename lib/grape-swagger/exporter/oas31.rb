@@ -28,8 +28,11 @@ module GrapeSwagger
         # Extensions
         spec.extensions.each { |k, v| output[k] = v }
 
-        # paths stays present even when empty (always valid; the root needs one of paths, components, webhooks)
-        compact_hash(output).merge(paths: compact_hash(output[:paths]))
+        # paths stays present even when empty (always valid; the root needs one of paths, components, webhooks).
+        # Webhooks are user data: they skip compaction so an empty media type such as `{}` is kept.
+        result = compact_hash(output.except(:webhooks)).merge(paths: compact_hash(output[:paths]))
+        result[:webhooks] = output[:webhooks] if output[:webhooks]
+        result
       end
 
       protected
@@ -55,7 +58,7 @@ module GrapeSwagger
 
       def export_webhooks
         spec.webhooks.transform_values do |path_item|
-          export_path_item(path_item)
+          rewrite_definition_refs(export_path_item(path_item))
         end
       end
 

@@ -31,6 +31,7 @@ module GrapeSwagger
           document_additional_properties(definitions, settings) unless value_type[:is_array]
           document_add_extensions(settings)
           document_example(settings)
+          document_nullable(settings)
 
           @parsed_param
         end
@@ -255,6 +256,10 @@ module GrapeSwagger
           return bound if bound.is_a?(Integer) || bound.is_a?(Float)
 
           bound.to_i == bound ? bound.to_i : bound.to_f
+        end
+
+        def document_nullable(settings)
+          @parsed_param[:'x-nullable'] = true if settings[:nullable]
         end
       end
     end

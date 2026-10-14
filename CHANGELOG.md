@@ -3,10 +3,12 @@
 #### Features
 
 * [#1017](https://github.com/ruby-grape/grape-swagger/pull/1017): Release through the manual Release workflow with `ruby-gem-release` and RubyGems Trusted Publishing, replacing the tag-triggered GitHub Release workflow and local `rake release` - [@numbata](https://github.com/numbata).
+* [#999](https://github.com/ruby-grape/grape-swagger/pull/999): Extract per-route documentation rules into `GrapeSwagger::DocMethods::RouteRules`; Swagger 2.0 output now emits `x-nullable` for parameters documented with `documentation: { nullable: true }`, accepts a hash for `license:`, and exposes `GrapeSwagger.schema_name_generator=` - [@numbata](https://github.com/numbata).
 * Your contribution here.
 
 #### Fixes
 
+* [#999](https://github.com/ruby-grape/grape-swagger/pull/999): Stop listing hidden properties in a definition's `required` in Swagger 2.0 output - [@numbata](https://github.com/numbata).
 * [#1030](https://github.com/ruby-grape/grape-swagger/pull/1030): Document `JSON` params, their array items and `JSON`-typed entity attributes as `object`, like `Hash`, instead of the invalid Swagger 2.0 type `json`, and a non-body `JSON` param as a string with format `json` - [@geographybuff](https://github.com/geographybuff), [@numbata](https://github.com/numbata).
 * [#1029](https://github.com/ruby-grape/grape-swagger/pull/1029): Fix multi-type params (`type: [String, Integer]`) being documented as `Array[String, Integer]` on Grape master - [@numbata](https://github.com/numbata).
 * [#1025](https://github.com/ruby-grape/grape-swagger/pull/1025): Refresh the README screenshot (light/dark) and document grape-swagger-rails - [@moskvin](https://github.com/moskvin).

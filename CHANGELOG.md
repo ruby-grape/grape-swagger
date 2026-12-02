@@ -6,7 +6,7 @@
 
 #### Fixes
 
-* [#XXXX](https://github.com/ruby-grape/grape-swagger/pull/XXXX): Document `JSON` params, their array items and `JSON`-typed entity attributes as `object`, like `Hash`, instead of the invalid Swagger 2.0 type `json`; a scalar `JSON` query or form parameter without nested params is now left out, as a `Hash` one already is - [@geographybuff](https://github.com/geographybuff).
+* [#1023](https://github.com/ruby-grape/grape-swagger/pull/1023): Document `JSON` params, their array items and `JSON`-typed entity attributes as `object`, like `Hash`, instead of the invalid Swagger 2.0 type `json`; a scalar `JSON` query or form parameter without nested params is now left out, as a `Hash` one already is - [@geographybuff](https://github.com/geographybuff).
 * [#905](https://github.com/ruby-grape/grape-swagger/pull/905): Allow Float, BigDecimal and beginless ranges in `values` to set `minimum` and `maximum`, and skip infinite bounds that cannot be serialized to JSON - [@artyomb](https://github.com/artyomb).
 * [#1016](https://github.com/ruby-grape/grape-swagger/pull/1016): Hide the nested parameters of a Hash parameter marked `documentation: { hidden: true }`, and pass the resolved `token_owner` to parameter-level `hidden:` procs like route-level ones (raising `TokenOwnerNotFound` if the configured method is missing) - [@numbata](https://github.com/numbata).
 * [#1013](https://github.com/ruby-grape/grape-swagger/pull/1013): Fix array `default` values being placed inside `items` instead of on the array parameter or property, and emit an empty array `default` - [@numbata](https://github.com/numbata).

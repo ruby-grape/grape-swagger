@@ -20,6 +20,18 @@ describe GrapeSwagger::DocMethods::DataType do
     it { is_expected.to eq 'object' }
   end
 
+  describe 'JSON' do
+    let(:value) { { type: JSON } }
+
+    it { is_expected.to eq 'object' }
+  end
+
+  describe 'JSON in an array' do
+    let(:value) { { type: '[JSON]' } }
+
+    it { is_expected.to eq 'object' }
+  end
+
   describe 'Multi types in a string' do
     let(:value) { { type: '[String, Integer]' } }
 

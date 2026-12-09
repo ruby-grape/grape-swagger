@@ -91,6 +91,8 @@ describe 'swagger spec v2.0' do
           {}
         end
 
+        version 'v3', using: :path
+
         namespace :other_thing do
           desc 'nested route inside namespace',
                consumes: ['application/x-www-form-urlencoded'],
@@ -114,7 +116,6 @@ describe 'swagger spec v2.0' do
           end
         end
 
-        version 'v3', using: :path
         add_swagger_documentation base_path: '/api',
                                   info: {
                                     title: 'The API title to be displayed on the API homepage.',

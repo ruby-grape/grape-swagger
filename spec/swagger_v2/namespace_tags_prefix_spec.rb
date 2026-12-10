@@ -7,10 +7,6 @@ describe 'namespace tags check while using prefix and version' do
 
   before :all do
     module TheApi
-      class NamespaceApi < Grape::API
-        version %i[v1 v2]
-      end
-
       class CascadingVersionApi < Grape::API
         version :v2
 
@@ -47,7 +43,7 @@ describe 'namespace tags check while using prefix and version' do
     class TagApi < Grape::API
       prefix :api
       mount TheApi::CascadingVersionApi
-      mount TheApi::NamespaceApi
+      version(%i[v1 v2]) { mount TheApi::NamespaceApi }
       mount TheApi::NestedPrefixApi
       add_swagger_documentation
     end

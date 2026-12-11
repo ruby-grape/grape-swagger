@@ -58,7 +58,7 @@ group :test do
   gem 'danger-pr-comment', require: false
   gem 'danger-toc', require: false
   # danger 9.6.1 reads Git::Base at load time, which git 6 removed.
-  gem 'git', '< 6', require: false
+  gem 'git', '< 7', require: false
   gem 'simplecov', require: false
   gem 'super_diff', require: false
 end

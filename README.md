@@ -179,12 +179,16 @@ In a Rails app, you can use [grape-swagger-rails](https://github.com/ruby-grape/
 
 ```ruby
 # config/routes.rb
-mount GrapeSwaggerRails::Engine => '/swagger'
+Rails.application.routes.draw do
+  mount API::Root => '/'
+  mount GrapeSwaggerRails::Engine => '/swagger'
+end
 
 # config/initializers/swagger.rb
-GrapeSwaggerRails.options.url     = '/swagger_doc'
-GrapeSwaggerRails.options.app_url = 'http://localhost:3000'
+GrapeSwaggerRails.options.url = '/swagger_doc'
 ```
+
+`url` is the path of the documentation served by `add_swagger_documentation`, so it has to match where the Grape API is mounted. For example, use `/api/swagger_doc` for an API mounted at `/api`. Swagger UI loads it from the host that serves the page, so the same initializer works in every environment. Set `GrapeSwaggerRails.options.app_url` only when the API is served from a different host.
 
 
 

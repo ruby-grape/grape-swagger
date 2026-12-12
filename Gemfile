@@ -57,14 +57,13 @@ group :test do
   gem 'danger-changelog', require: false
   gem 'danger-pr-comment', require: false
   gem 'danger-toc', require: false
-  # danger 9.6.1 reads Git::Base at load time, which git 6 removed.
-  gem 'git', '< 6', require: false
+  gem 'git', '< 7', require: false
   gem 'simplecov', require: false
   gem 'super_diff', require: false
 end
 
 # ruby-gem-release requires Ruby 3.3+; older CI Rubies and contributors on Ruby 3.1 or 3.2 skip it.
 if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('3.3.0')
-  gem 'commonmarker', '~> 2.10', require: false
+  gem 'commonmarker', '~> 3.0', require: false
   gem 'ruby-gem-release', '0.9.0', require: false
 end

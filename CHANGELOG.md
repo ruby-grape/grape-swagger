@@ -7,6 +7,7 @@
 
 #### Fixes
 
+* [#1025](https://github.com/ruby-grape/grape-swagger/pull/1025): Refresh the README screenshot (light/dark) and document grape-swagger-rails - [@moskvin](https://github.com/moskvin).
 * [#1024](https://github.com/ruby-grape/grape-swagger/pull/1024): Fix specs failing against Grape master by declaring `version` before the namespaces it applies to, and add a spec that documented paths follow the routes Grape serves (spec-only, nothing changes for users) - [@numbata](https://github.com/numbata).
 * [#905](https://github.com/ruby-grape/grape-swagger/pull/905): Allow Float, BigDecimal and beginless ranges in `values` to set `minimum` and `maximum`, and skip infinite bounds that cannot be serialized to JSON - [@artyomb](https://github.com/artyomb).
 * [#1016](https://github.com/ruby-grape/grape-swagger/pull/1016): Hide the nested parameters of a Hash parameter marked `documentation: { hidden: true }`, and pass the resolved `token_owner` to parameter-level `hidden:` procs like route-level ones (raising `TokenOwnerNotFound` if the configured method is missing) - [@numbata](https://github.com/numbata).

@@ -95,6 +95,12 @@ module GrapeSwagger
       end
 
       def extract_variant_validator_parts(validator)
+        # Grape master wraps shared validators with the scope that declared them.
+        if defined?(Grape::Validations::ScopedValidator) && validator.is_a?(Grape::Validations::ScopedValidator)
+          scope = validator.scope
+          validator = validator.validator
+        end
+
         if validator.is_a?(Hash)
           return unless validator[:validator_class] == Grape::Validations::Validators::CoerceValidator
 
@@ -108,7 +114,7 @@ module GrapeSwagger
         return unless validator.respond_to?(:attrs)
 
         attrs = Array(validator.attrs)
-        scope = validator.instance_variable_get(:@scope)
+        scope ||= validator.instance_variable_get(:@scope)
         converter = validator.instance_variable_get(:@converter)
         [attrs, scope, converter]
       end

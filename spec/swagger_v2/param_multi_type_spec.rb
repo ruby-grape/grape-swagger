@@ -140,7 +140,7 @@ describe 'Params Multi Types' do
         sv = route.app&.inheritable_setting&.namespace_stackable
         return nil unless sv.respond_to?(:[])
 
-        sv[:validations].find do |v|
+        sv[:validations].map { |v| v.respond_to?(:validator) ? v.validator : v }.find do |v|
           v.is_a?(Hash) ? v[:validator_class] == Grape::Validations::Validators::CoerceValidator : v.is_a?(Grape::Validations::Validators::CoerceValidator)
         end
       end

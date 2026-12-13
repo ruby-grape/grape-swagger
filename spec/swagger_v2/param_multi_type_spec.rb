@@ -136,14 +136,22 @@ describe 'Params Multi Types' do
         end.routes.first
       end
 
-      let(:coerce_validator) do
+      def unwrap(entry)
+        scoped = defined?(Grape::Validations::ScopedValidator) && entry.is_a?(Grape::Validations::ScopedValidator)
+        scoped ? entry.validator : entry
+      end
+
+      let(:validation_entry) do
         sv = route.app&.inheritable_setting&.namespace_stackable
         return nil unless sv.respond_to?(:[])
 
         sv[:validations].find do |v|
+          v = unwrap(v)
           v.is_a?(Hash) ? v[:validator_class] == Grape::Validations::Validators::CoerceValidator : v.is_a?(Grape::Validations::Validators::CoerceValidator)
         end
       end
+
+      let(:coerce_validator) { validation_entry && unwrap(validation_entry) }
 
       it 'finds a CoerceValidator entry in a supported shape' do
         expect(coerce_validator).not_to be_nil
@@ -168,6 +176,19 @@ describe 'Params Multi Types' do
         expect(parser.send(:collect_variant_types, stackable_values)).to eq('n' => [Integer, Float])
       end
 
+      it 'recovers types from a ScopedValidator-wrapped entry (unit test of unwrapping)',
+         if: defined?(Grape::Validations::ScopedValidator) do
+        scope = Struct.new(:name) { def full_name(attr) = attr.to_s }.new('n')
+        inner = Grape::Validations::Validators::CoerceValidator.allocate
+        inner.instance_variable_set(:@attrs, [:n])
+        inner.instance_variable_set(:@converter, Grape::Validations::Types::VariantCollectionCoercer.new([Integer, Float]))
+        wrapped = Grape::Validations::ScopedValidator.allocate
+        wrapped.instance_variable_set(:@validator, inner)
+        wrapped.instance_variable_set(:@scope, scope)
+
+        expect(parser.send(:collect_variant_types, validations: [wrapped])).to eq('n' => [Integer, Float])
+      end
+
       it 'exposes scope and converter state needed for recovery' do
         expect(coerce_validator).not_to be_nil
 
@@ -178,7 +199,8 @@ describe 'Params Multi Types' do
           expect(coerce_validator[:options][:type]).to be_a(Grape::Validations::Types::VariantCollectionCoercer)
         else
           expect(coerce_validator.attrs).to include(:n)
-          expect(coerce_validator.instance_variable_get(:@scope)).to respond_to(:full_name)
+          scope = validation_entry.respond_to?(:scope) ? validation_entry.scope : coerce_validator.instance_variable_get(:@scope)
+          expect(scope).to respond_to(:full_name)
           expect(coerce_validator.instance_variable_get(:@converter)).to be_a(Grape::Validations::Types::VariantCollectionCoercer)
         end
       end

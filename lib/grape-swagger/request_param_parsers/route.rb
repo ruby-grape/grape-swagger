@@ -64,7 +64,8 @@ module GrapeSwagger
 
       # Grape 3.2+ serializes `type: [A, B]` via VariantCollectionCoercer#to_s, losing the type list.
       # Grape 3.2+ stores validator metadata as Hash entries; older supported versions use
-      # CoerceValidator object instances and require private-ivar reads below.
+      # CoerceValidator object instances and require private-ivar reads below. Newer Grape
+      # wraps either shape in a ScopedValidator that carries the declaring scope.
       # If the internal structure changes in a future Grape version this silently returns {}.
       def collect_variant_types(stackable_values)
         variant_types = {}
@@ -95,7 +96,7 @@ module GrapeSwagger
       end
 
       def extract_variant_validator_parts(validator)
-        # Grape master wraps shared validators with the scope that declared them.
+        # Validators may be wrapped in a ScopedValidator that holds the scope that declared them.
         if defined?(Grape::Validations::ScopedValidator) && validator.is_a?(Grape::Validations::ScopedValidator)
           scope = validator.scope
           validator = validator.validator
@@ -105,7 +106,7 @@ module GrapeSwagger
           return unless validator[:validator_class] == Grape::Validations::Validators::CoerceValidator
 
           attrs = Array(validator[:attributes])
-          scope = validator[:params_scope]
+          scope ||= validator[:params_scope]
           converter = validator[:options].is_a?(Hash) ? validator[:options][:type] : nil
           return [attrs, scope, converter]
         end

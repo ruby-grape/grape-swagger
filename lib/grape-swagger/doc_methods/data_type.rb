@@ -67,6 +67,7 @@ module GrapeSwagger
           primitives.include?(type.to_s.downcase)
         end
 
+        # 'json' stays: it is matched against the declared type, which `call` maps to 'object'.
         def request_primitives
           primitives + %w[object string boolean file json array]
         end

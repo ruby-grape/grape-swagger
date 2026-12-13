@@ -22,6 +22,7 @@ module GrapeSwagger
           # optional properties
           document_description(settings)
           document_type_and_format(settings, data_type)
+          document_json_outside_body(settings)
           document_array_param(value_type, definitions) if value_type[:is_array]
           document_default_value(settings) unless value_type[:is_array]
           document_range_values(settings) unless value_type[:is_array]
@@ -72,6 +73,15 @@ module GrapeSwagger
           @parsed_param[:format] = settings[:format] if settings[:format].present?
         end
 
+        # Swagger 2.0 has no object type outside the body, and Grape reads a non-body JSON param as one
+        # JSON-encoded string, so document it as such. FormatData keeps it unless nested params follow.
+        def document_json_outside_body(settings)
+          return if @parsed_param[:in] == 'body' || @parsed_param[:type] != 'object'
+          return unless settings[:type].to_s.match?(/\bJSON\b/)
+
+          @parsed_param[:format] = 'json'
+        end
+
         def document_add_extensions(settings)
           GrapeSwagger::DocMethods::Extensions.add_extensions_to_root(settings, @parsed_param)
         end
@@ -107,6 +117,7 @@ module GrapeSwagger
             array_items[:type] = type || @parsed_param[:type] == 'array' ? 'string' : @parsed_param[:type]
           end
           array_items[:format] = @parsed_param.delete(:format) if @parsed_param[:format]
+          array_items.merge!(type: 'string') if @parsed_param[:in] != 'body' && array_items[:format] == 'json'
 
           values = value_type[:values] || nil
           enum_or_range_values = parse_enum_or_range_values(values)

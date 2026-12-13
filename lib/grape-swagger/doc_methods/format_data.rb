@@ -23,7 +23,9 @@ module GrapeSwagger
               return true
             end
           when 'object'
-            return true
+            return true unless parameter[:format] == 'json' && related_parameters.blank?
+
+            parameter[:type] = 'string'
           end
           false
         end

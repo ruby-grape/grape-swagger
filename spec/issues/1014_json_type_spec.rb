@@ -15,6 +15,22 @@ describe '#1014 JSON params are documented as object' do
       end
 
       params do
+        requires :filter, type: JSON
+      end
+      get '/filter' do
+        {}
+      end
+
+      params do
+        requires :nested, type: JSON do
+          requires :id, type: Integer
+        end
+      end
+      get '/nested' do
+        {}
+      end
+
+      params do
         requires :record, type: JSON
         requires :records, type: Array[JSON]
       end
@@ -31,13 +47,19 @@ describe '#1014 JSON params are documented as object' do
     JSON.parse(last_response.body)
   end
 
-  it 'documents the items of an Array[JSON] parameter as object' do
-    expect(subject['paths']['/query']['get']['parameters']).to eql(
-      [
-        { 'in' => 'formData', 'name' => 'records', 'type' => 'array', 'items' => { 'type' => 'object' },
-          'required' => true }
-      ]
+  it 'documents the items of a non-body Array[JSON] parameter as a JSON string' do
+    param = subject['paths']['/query']['get']['parameters'].first
+    expect(param['items']).to eq('type' => 'string', 'format' => 'json')
+  end
+
+  it 'documents a non-body JSON parameter as a JSON string' do
+    expect(subject['paths']['/filter']['get']['parameters']).to eql(
+      [{ 'in' => 'query', 'name' => 'filter', 'type' => 'string', 'format' => 'json', 'required' => true }]
     )
+  end
+
+  it 'documents only the nested parameters of a non-body JSON parameter with nested params' do
+    expect(subject['paths']['/nested']['get']['parameters'].map { |p| p['name'] }).to eq(['nested[id]'])
   end
 
   it 'documents JSON and Array[JSON] body properties as object' do

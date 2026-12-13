@@ -18,7 +18,7 @@ require 'spec_helper'
 # 'password'                    ->  string password
 # 'email'                       ->  string email
 # Boolean                       ->  boolean
-# JSON                          ->  object
+# JSON                          ->  object (body), string json (elsewhere)
 # Rack::Multipart::UploadedFile ->  file
 
 describe 'type format settings' do
@@ -78,7 +78,8 @@ describe 'type format settings' do
         { 'in' => 'formData', 'name' => 'param_date_time', 'required' => true, 'type' => 'string', 'format' => 'date-time' },
         { 'in' => 'formData', 'name' => 'param_time', 'required' => true, 'type' => 'string', 'format' => 'date-time' },
         { 'in' => 'formData', 'name' => 'param_boolean', 'required' => false, 'type' => 'boolean' },
-        { 'in' => 'formData', 'name' => 'param_file', 'required' => false, 'type' => 'file' }
+        { 'in' => 'formData', 'name' => 'param_file', 'required' => false, 'type' => 'file' },
+        { 'in' => 'formData', 'name' => 'param_json', 'required' => false, 'type' => 'string', 'format' => 'json' }
       ]
     )
   end

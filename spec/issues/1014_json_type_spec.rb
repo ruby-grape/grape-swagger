@@ -24,6 +24,7 @@ describe '#1014 JSON params are not documented with the invalid type json' do
       params do
         optional :filter, type: JSON, default: {}, documentation: { format: 'uri' }
         optional :hash_param, type: Hash, documentation: { format: 'json' }
+        optional :list, type: Array[JSON], default: [{ a: 1 }]
       end
       get '/options' do
         {}
@@ -80,10 +81,13 @@ describe '#1014 JSON params are not documented with the invalid type json' do
   end
 
   it 'keeps a user format and serializes an object default of a non-body JSON parameter' do
-    expect(subject['paths']['/options']['get']['parameters']).to eql(
-      [{ 'in' => 'query', 'name' => 'filter', 'type' => 'string', 'format' => 'uri', 'default' => '{}',
-         'required' => false }]
-    )
+    filter = subject['paths']['/options']['get']['parameters'].find { |p| p['name'] == 'filter' }
+    expect(filter).to include('type' => 'string', 'format' => 'uri', 'default' => '{}')
+  end
+
+  it 'serializes the object defaults of a non-body Array[JSON] parameter' do
+    list = subject['paths']['/options']['get']['parameters'].find { |p| p['name'] == 'list' }
+    expect(list).to include('items' => { 'type' => 'string', 'format' => 'json' }, 'default' => ['{"a":1}'])
   end
 
   it 'documents only the nested parameters of a non-body Array[JSON] parameter with nested params' do

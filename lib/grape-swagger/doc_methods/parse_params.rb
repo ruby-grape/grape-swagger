@@ -129,7 +129,7 @@ module GrapeSwagger
 
           default = value_type[:default]
           if default.is_a?(Array)
-            @parsed_param[:default] = default
+            @parsed_param[:default] = array_default(default, value_type)
           elsif default.present?
             array_items[:default] = default
           end
@@ -142,6 +142,12 @@ module GrapeSwagger
           end
 
           array_items
+        end
+
+        def array_default(default, value_type)
+          return default if @parsed_param[:in] == 'body' || !DataType.json?(value_type[:type])
+
+          default.map { |d| d.is_a?(String) ? d : d.to_json }
         end
 
         def document_additional_properties(definitions, settings)

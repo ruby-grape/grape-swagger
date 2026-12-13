@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-describe '#1014 JSON params are documented as object' do
+describe '#1014 JSON params are not documented with the invalid type json' do
   let(:app) do
     Class.new(Grape::API) do
       format :json
@@ -18,6 +18,23 @@ describe '#1014 JSON params are documented as object' do
         requires :filter, type: JSON
       end
       get '/filter' do
+        {}
+      end
+
+      params do
+        optional :filter, type: JSON, default: {}, documentation: { format: 'uri' }
+        optional :hash_param, type: Hash, documentation: { format: 'json' }
+      end
+      get '/options' do
+        {}
+      end
+
+      params do
+        requires :list, type: Array[JSON] do
+          requires :id, type: Integer
+        end
+      end
+      get '/nested_array' do
         {}
       end
 
@@ -60,6 +77,17 @@ describe '#1014 JSON params are documented as object' do
 
   it 'documents only the nested parameters of a non-body JSON parameter with nested params' do
     expect(subject['paths']['/nested']['get']['parameters'].map { |p| p['name'] }).to eq(['nested[id]'])
+  end
+
+  it 'keeps a user format and serializes an object default of a non-body JSON parameter' do
+    expect(subject['paths']['/options']['get']['parameters']).to eql(
+      [{ 'in' => 'query', 'name' => 'filter', 'type' => 'string', 'format' => 'uri', 'default' => '{}',
+         'required' => false }]
+    )
+  end
+
+  it 'documents only the nested parameters of a non-body Array[JSON] parameter with nested params' do
+    expect(subject['paths']['/nested_array']['get']['parameters'].map { |p| p['name'] }).to eq(['list[id]'])
   end
 
   it 'documents JSON and Array[JSON] body properties as object' do

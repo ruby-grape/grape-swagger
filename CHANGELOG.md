@@ -1,3 +1,13 @@
+### 2.3.1 (Next)
+
+#### Features
+
+* Your contribution here.
+
+#### Fixes
+
+* Your contribution here.
+
 ### 2.3.0 (2026-12-14)
 
 #### Features

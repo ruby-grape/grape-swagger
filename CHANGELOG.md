@@ -7,6 +7,7 @@
 
 #### Fixes
 
+* [#1030](https://github.com/ruby-grape/grape-swagger/pull/1030): Document `JSON` params, their array items and `JSON`-typed entity attributes as `object`, like `Hash`, instead of the invalid Swagger 2.0 type `json`, and a non-body `JSON` param as a string with format `json` - [@geographybuff](https://github.com/geographybuff), [@numbata](https://github.com/numbata).
 * [#1029](https://github.com/ruby-grape/grape-swagger/pull/1029): Fix multi-type params (`type: [String, Integer]`) being documented as `Array[String, Integer]` on Grape master - [@numbata](https://github.com/numbata).
 * [#1025](https://github.com/ruby-grape/grape-swagger/pull/1025): Refresh the README screenshot (light/dark) and document grape-swagger-rails - [@moskvin](https://github.com/moskvin).
 * [#1024](https://github.com/ruby-grape/grape-swagger/pull/1024): Fix specs failing against Grape master by declaring `version` before the namespaces it applies to, and add a spec that documented paths follow the routes Grape serves (spec-only, nothing changes for users) - [@numbata](https://github.com/numbata).

@@ -22,6 +22,7 @@ module GrapeSwagger
           # optional properties
           document_description(settings)
           document_type_and_format(settings, data_type)
+          document_json_outside_body(settings, value_type)
           document_array_param(value_type, definitions) if value_type[:is_array]
           document_default_value(settings) unless value_type[:is_array]
           document_range_values(settings) unless value_type[:is_array]
@@ -59,7 +60,11 @@ module GrapeSwagger
         end
 
         def document_default_value(settings)
-          @parsed_param[:default] = settings[:default] if settings.key?(:default)
+          return unless settings.key?(:default)
+
+          default = settings[:default]
+          default = default.to_json if @parsed_param[:json_scalar] && !default.is_a?(String)
+          @parsed_param[:default] = default
         end
 
         def document_type_and_format(settings, data_type)
@@ -70,6 +75,16 @@ module GrapeSwagger
             @parsed_param[:type] = data_type
           end
           @parsed_param[:format] = settings[:format] if settings[:format].present?
+        end
+
+        # Swagger 2.0 has no object type outside the body, and Grape reads a non-body JSON param as one
+        # JSON-encoded string, so document it as such. FormatData drops a scalar one that has nested params.
+        def document_json_outside_body(settings, value_type)
+          return if @parsed_param[:in] == 'body' || !DataType.json?(settings[:type])
+
+          @parsed_param[:type] = 'string'
+          @parsed_param[:format] ||= 'json'
+          @parsed_param[:json_scalar] = true unless value_type[:is_array]
         end
 
         def document_add_extensions(settings)
@@ -114,7 +129,7 @@ module GrapeSwagger
 
           default = value_type[:default]
           if default.is_a?(Array)
-            @parsed_param[:default] = default
+            @parsed_param[:default] = array_default(default, value_type)
           elsif default.present?
             array_items[:default] = default
           end
@@ -127,6 +142,12 @@ module GrapeSwagger
           end
 
           array_items
+        end
+
+        def array_default(default, value_type)
+          return default if @parsed_param[:in] == 'body' || !DataType.json?(value_type[:type])
+
+          default.map { |d| d.is_a?(String) ? d : d.to_json }
         end
 
         def document_additional_properties(definitions, settings)

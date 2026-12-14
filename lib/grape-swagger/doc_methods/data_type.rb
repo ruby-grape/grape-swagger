@@ -10,9 +10,9 @@ module GrapeSwagger
           raw_data_type = parse_multi_type(raw_data_type)
 
           case raw_data_type.to_s
-          when 'Boolean', 'Date', 'Integer', 'String', 'Float', 'JSON', 'Array'
+          when 'Boolean', 'Date', 'Integer', 'String', 'Float', 'Array'
             raw_data_type.to_s.downcase
-          when 'Hash'
+          when 'Hash', 'JSON'
             'object'
           when 'Rack::Multipart::UploadedFile', 'File'
             'file'
@@ -67,6 +67,12 @@ module GrapeSwagger
           primitives.include?(type.to_s.downcase)
         end
 
+        def json?(raw_data_type)
+          parse_multi_type(raw_data_type).to_s == 'JSON'
+        end
+
+        # 'json' stays so that `documentation: { type: JSON }` counts as a request type,
+        # although `call` maps it to 'object'.
         def request_primitives
           primitives + %w[object string boolean file json array]
         end

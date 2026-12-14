@@ -11,10 +11,12 @@ module GrapeSwagger
             end
             parameters.reject! { |p| p[:name] == b[:name] } if move_down(b, related_parameters)
           end
-          parameters
+          parameters.each { |p| p.delete(:json_scalar) }
         end
 
         def move_down(parameter, related_parameters)
+          return related_parameters.present? if parameter[:json_scalar]
+
           case parameter[:type]
           when 'array'
             add_array(parameter, related_parameters)

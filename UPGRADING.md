@@ -1,5 +1,9 @@
 ## Upgrading Grape-swagger
 
+### Upgrading to >= 2.3.1
+
+- **`rake oapi:fetch` writes differently named files.** With `store=true`, an unversioned API now writes `swagger_doc.json` instead of `swagger_doc_swagger_doc.json`, an API versioned by path writes `swagger_doc_API_VERSION.json` (for example `swagger_doc_v1.json`) for each version, and an API versioned by header, param or accept-header writes one `swagger_doc.json`, because the documentation is the same for every version. `store=name` no longer depends on the URL: `store=my_api` writes `my_api.json` for an unversioned API (it used to be written with no extension) and `my_api_API_VERSION.json` for an API versioned by path. Update any scripts that read the old names. See [#870](https://github.com/ruby-grape/grape-swagger/issues/870).
+
 ### Upgrading to >= 2.3.0
 
 - **`desc(..., default_response:)` is the supported spelling for a default response.** The README previously documented `default:`, but grape-swagger only ever read `default_response:`, so the documented form was a silent no-op. 2.3 reads both. Prefer `default_response:`; `default:` remains until grape-swagger 3.0. (Grape itself is also renaming that key; see [ruby-grape/grape#2862](https://github.com/ruby-grape/grape/pull/2862).)

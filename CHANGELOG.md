@@ -6,6 +6,7 @@
 
 #### Fixes
 
+* [#1032](https://github.com/ruby-grape/grape-swagger/pull/1032): Fix braces in the middle of a nested param name that contains the name of the array when `array_use_braces` is true - [@vikashagarwal](https://github.com/vikashagarwal).
 * Your contribution here.
 
 ### 2.3.0 (2026-12-14)

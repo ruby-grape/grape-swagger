@@ -6,6 +6,7 @@
 
 #### Fixes
 
+* [#1033](https://github.com/ruby-grape/grape-swagger/pull/1033): Fix `rake oapi:fetch` file names: use `swagger_doc` (or the `store=` name, with `.json` added when missing), then the resource and, for path versioning, the API version, instead of the mount name; write one file per path version - [@cemaliplt](https://github.com/cemaliplt).
 * Your contribution here.
 
 ### 2.3.0 (2026-12-14)

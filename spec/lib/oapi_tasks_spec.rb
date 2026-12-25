@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'tmpdir'
 
 RSpec.describe GrapeSwagger::Rake::OapiTasks do
   module Api
@@ -24,6 +25,30 @@ RSpec.describe GrapeSwagger::Rake::OapiTasks do
       prefix :api
       mount Api::Item
       add_swagger_documentation add_version: true
+    end
+
+    class OneVersionByPath < Grape::API
+      prefix :api
+      version 'v1', using: :path
+      get('/item') { {} }
+      namespace :otherItem do
+        get('/') { {} }
+      end
+      add_swagger_documentation format: :json
+    end
+
+    class TwoVersionsByPath < Grape::API
+      prefix :api
+      version 'v1', 'v2', using: :path
+      get('/item') { {} }
+      add_swagger_documentation format: :json
+    end
+
+    class TwoVersionsByHeader < Grape::API
+      prefix :api
+      version 'v1', 'v2', using: :header, vendor: 'acme'
+      get('/item') { {} }
+      add_swagger_documentation format: :json
     end
   end
 
@@ -147,7 +172,7 @@ RSpec.describe GrapeSwagger::Rake::OapiTasks do
   describe '#file' do
     describe 'no store given' do
       it 'returns swagger_doc.json' do
-        expect(subject.send(:file, docs_url)).to end_with 'swagger_doc.json'
+        expect(File.basename(subject.send(:file, docs_url))).to eq 'swagger_doc.json'
       end
     end
 
@@ -158,7 +183,7 @@ RSpec.describe GrapeSwagger::Rake::OapiTasks do
         before { ENV['store'] = 'true' }
 
         it 'returns swagger_doc.json' do
-          expect(subject.send(:file, docs_url)).to end_with 'swagger_doc.json'
+          expect(File.basename(subject.send(:file, docs_url))).to eq 'swagger_doc.json'
         end
       end
 
@@ -166,10 +191,113 @@ RSpec.describe GrapeSwagger::Rake::OapiTasks do
         let(:name) { 'oapi_doc.json' }
         before { ENV['store'] = name }
 
-        it 'returns swagger_doc.json' do
-          expect(subject.send(:file, docs_url)).to include(name.split('.')[0])
+        it 'returns the given name' do
+          expect(File.basename(subject.send(:file, docs_url))).to eq 'oapi_doc.json'
         end
       end
+
+      describe 'name given without .json' do
+        before { ENV['store'] = 'oapi_doc' }
+
+        it 'returns the given name with .json' do
+          expect(File.basename(subject.send(:file, docs_url))).to eq 'oapi_doc.json'
+        end
+      end
+    end
+
+    describe 'api has one version by path' do
+      subject { described_class.new(Api::OneVersionByPath) }
+
+      before { ENV['store'] = 'true' }
+      after { ENV.delete('store') }
+
+      it 'returns swagger_doc_v1.json' do
+        url = subject.send(:urls_for, Api::OneVersionByPath).first
+        expect(File.basename(subject.send(:file, url))).to eq 'swagger_doc_v1.json'
+      end
+    end
+  end
+
+  describe '#urls_for with several versions' do
+    it 'returns one url per version by path' do
+      expect(subject.send(:urls_for, Api::TwoVersionsByPath))
+        .to match_array ['/api/v1/swagger_doc', '/api/v2/swagger_doc']
+    end
+  end
+
+  describe 'rake oapi:fetch writes' do
+    # runs the real task in a temporary directory and returns the file names it wrote
+    def fetched_file_names(api, store:, resource: nil)
+      original_application = Rake.application
+      Dir.mktmpdir do |dir|
+        Dir.chdir(dir) do
+          Rake.application = Rake::Application.new
+          Rake::Task.define_task(:environment)
+          ENV['store'] = store
+          ENV['resource'] = resource if resource
+          described_class.new(api)
+          Rake::Task['oapi:fetch'].invoke
+          Dir.children(dir).sort
+        end
+      end
+    ensure
+      ENV.delete('store')
+      ENV.delete('resource')
+      Rake.application = original_application
+    end
+
+    it 'names an unversioned API swagger_doc.json for store=true' do
+      expect(fetched_file_names(Api::Base, store: 'true')).to eq ['swagger_doc.json']
+    end
+
+    it 'keeps the given name for store=my_api.json' do
+      expect(fetched_file_names(Api::Base, store: 'my_api.json')).to eq ['my_api.json']
+    end
+
+    it 'adds .json to a store name given without it' do
+      expect(fetched_file_names(Api::Base, store: 'my_api')).to eq ['my_api.json']
+    end
+
+    it 'names a single version swagger_doc_v1.json' do
+      expect(fetched_file_names(Api::OneVersionByPath, store: 'true')).to eq ['swagger_doc_v1.json']
+    end
+
+    it 'writes one file per version by path' do
+      expect(fetched_file_names(Api::TwoVersionsByPath, store: 'my_api.json'))
+        .to eq ['my_api_v1.json', 'my_api_v2.json']
+    end
+
+    it 'writes one file for header versions, which share one document' do
+      expect(fetched_file_names(Api::TwoVersionsByHeader, store: 'true')).to eq ['swagger_doc.json']
+    end
+
+    describe 'with an ordinary route under the mount path' do
+      around do |example|
+        saved = GrapeSwagger::DocMethods.class_variables.to_h do |name|
+          [name, GrapeSwagger::DocMethods.class_variable_get(name)]
+        end
+        example.run
+      ensure
+        # rubocop:disable-next Style/ClassVars
+        saved.each { |name, value| GrapeSwagger::DocMethods.class_variable_set(name, value) }
+      end
+
+      let(:api_before) do
+        Class.new(Grape::API) do
+          get('/documents') { {} }
+          get('/doc/private') { {} }
+          add_swagger_documentation mount_path: '/doc', format: :json
+        end
+      end
+
+      it 'writes only the documentation' do
+        expect(fetched_file_names(api_before, store: 'true')).to eq ['swagger_doc.json']
+      end
+    end
+
+    it 'puts the resource before the version' do
+      expect(fetched_file_names(Api::OneVersionByPath, store: 'true', resource: 'otherItem'))
+        .to eq ['swagger_doc_otherItem_v1.json']
     end
   end
 end

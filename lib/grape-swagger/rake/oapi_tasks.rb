@@ -11,6 +11,8 @@ module GrapeSwagger
 
       attr_reader :oapi
 
+      DocTarget = Struct.new(:url, :version)
+
       def initialize(api_class)
         super()
 
@@ -46,10 +48,10 @@ module GrapeSwagger
           resource - if given only for that it would be generated (optional)'
         task fetch: :environment do
           # :nocov:
-          urls_for(api_class).each do |url|
-            make_request(url)
+          doc_targets(api_class).each do |target|
+            make_request(target.url)
 
-            save_to_file? ? File.write(file(url), @oapi) : $stdout.print(@oapi)
+            save_to_file? ? File.write(file(target.url, target.version), @oapi) : $stdout.print(@oapi)
           end
 
           # :nocov:
@@ -67,11 +69,11 @@ module GrapeSwagger
           ::Rake::Task['oapi:fetch'].invoke
           exit if error?
 
-          urls_for(api_class).each do |url|
-            @output = system "swagger-cli validate #{file(url)}"
+          doc_targets(api_class).each do |target|
+            @output = system "swagger-cli validate #{file(target.url, target.version)}"
 
             FileUtils.rm(
-              file(url)
+              file(target.url, target.version)
             )
           end
 
@@ -92,18 +94,32 @@ module GrapeSwagger
       end
 
       def urls_for(api_class)
-        api_class.routes
-                 .map(&:path)
-                 .grep(/#{GrapeSwagger::DocMethods.class_variable_get(:@@mount_path)}/)
-                 .reject { |e| e.include?(':name') }
-                 .map { |e| format_path(e) }
-                 .map { |e| [e, ENV.fetch('resource', nil)].join('/').chomp('/') }
+        doc_targets(api_class).map(&:url)
       end
 
-      def format_path(path)
-        oapi_route = api_class.routes.select { |e| e.path == path }.first
+      # one target per doc URL; the mount path must end the route, so /documents is not a doc route
+      def doc_targets(api_class)
+        mount_path = Regexp.escape(GrapeSwagger::DocMethods.class_variable_get(:@@mount_path))
+
+        api_class.routes
+                 .select { |route| route.path.match?(%r{#{mount_path}(\(\.:?\w+\))?\z}) }
+                 .flat_map { |route| targets_for(route) }
+      end
+
+      # the version is part of the URL only for path versioning; other strategies serve one document
+      def targets_for(route)
+        versions = route.path.include?(':version') ? Array(route.version) : []
+        versions = [nil] if versions.empty?
+
+        versions.map do |version|
+          url = [format_path(route.path, version), ENV.fetch('resource', nil)].join('/').chomp('/')
+          DocTarget.new(url, version)
+        end
+      end
+
+      def format_path(path, version)
         path = path.sub(/\(\.\w+\)$/, '').sub(/\(\.:\w+\)$/, '')
-        path.sub(':version', oapi_route.version.to_s)
+        version ? path.sub(':version', version.to_s) : path
       end
 
       def save_to_file?
@@ -114,16 +130,18 @@ module GrapeSwagger
         JSON.parse(@oapi).keys.first == 'error'
       end
 
-      def file(url)
-        api_version = url.split('/').last
+      # file_name[_RESOURCE][_API_VERSION].json, file_name is swagger_doc unless store=name is given
+      def file(url, version = version_for(url))
+        store = ENV.fetch('store', nil)
+        base = store.blank? || store == 'true' ? 'swagger_doc' : store.delete_suffix('.json')
 
-        name = if ENV.fetch('store', nil) == 'true' || ENV.fetch('store', nil).blank?
-                 "swagger_doc_#{api_version}.json"
-               else
-                 ENV.fetch('store').sub('.json', "_#{api_version}.json")
-               end
+        name = [base, ENV.fetch('resource', nil), version].select(&:present?).join('_')
 
-        File.join(Dir.getwd, name)
+        File.join(Dir.getwd, "#{name}.json")
+      end
+
+      def version_for(url)
+        doc_targets(api_class).find { |target| target.url == url }&.version
       end
 
       def app

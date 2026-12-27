@@ -59,4 +59,31 @@ describe '#700 formats declared with content_type in produces and consumes' do
   it 'resolves formats of a mounted API, inherited ones included' do
     expect(paths['/mounted']['get']['produces']).to eq ['text/csv', 'application/vnd.api+json']
   end
+
+  context 'when the API redefines :json and the route has no produces or consumes' do
+    let(:app) do
+      Class.new(Grape::API) do
+        content_type :json, 'application/vnd.api+json'
+        format :json
+
+        params { requires :name, type: String }
+        post('/default') { { name: params[:name] } }
+
+        add_swagger_documentation
+      end
+    end
+
+    it 'documents the redefined type, which the endpoint accepts and returns' do
+      documented = paths['/default']['post']
+      expect(documented).to include(
+        'produces' => ['application/vnd.api+json'],
+        'consumes' => ['application/vnd.api+json']
+      )
+
+      post '/default', { name: 'a' }.to_json, 'CONTENT_TYPE' => documented['consumes'].first
+
+      expect(last_response.status).to eq 201
+      expect(last_response.media_type).to eq documented['produces'].first
+    end
+  end
 end

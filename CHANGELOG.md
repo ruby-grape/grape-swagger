@@ -6,6 +6,7 @@
 
 #### Fixes
 
+* [#700](https://github.com/ruby-grape/grape-swagger/issues/700): Document formats declared with `content_type` by their media type in a route's `produces` and `consumes`, instead of the bare format name - [@geographybuff](https://github.com/geographybuff).
 * Your contribution here.
 
 ### 2.3.0 (2026-12-14)

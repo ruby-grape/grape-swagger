@@ -737,6 +737,8 @@ desc 'Get all kittens!', {
 get '/kittens' do
 ```
 
+`produces` and `consumes` also accept format names, such as `:json` or one you declared with Grape's `content_type`. They are documented as the media type they stand for.
+
 
 #### Overriding parameter type <a name="overriding-param-type"></a>
 

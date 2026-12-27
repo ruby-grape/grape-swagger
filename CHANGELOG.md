@@ -7,6 +7,7 @@
 #### Fixes
 
 * [#1035](https://github.com/ruby-grape/grape-swagger/pull/1035): Require changelog entries under the unreleased version again - [@vikashagarwal](https://github.com/vikashagarwal).
+* [#1031](https://github.com/ruby-grape/grape-swagger/pull/1031): Use the changelog for GitHub Release notes and make placeholders optional - [@dependabot](https://github.com/dependabot), [@numbata](https://github.com/numbata).
 * Your contribution here.
 
 ### 2.3.0 (2026-12-14)

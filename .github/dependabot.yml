@@ -4,6 +4,12 @@
 # https://help.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
 
 version: 2
+multi-ecosystem-groups:
+  ci-tooling:
+    schedule:
+      interval: weekly
+    assignees:
+      - "LeFnord"
 updates:
   - package-ecosystem: "bundler" # See documentation for possible values
     directory: "/" # Location of package manifests
@@ -12,9 +18,15 @@ updates:
       day: "friday"
     assignees:
       - "LeFnord"
+  - package-ecosystem: "bundler"
+    directory: "/gemfiles/release"
+    multi-ecosystem-group: ci-tooling
+    patterns: ["*"]
+    # Dependabot already checks the inherited gems in the root Gemfile.
+    allow:
+      - dependency-name: "ruby-gem-release"
+      - dependency-name: "commonmarker"
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule: 
-      interval: weekly
-    assignees: 
-     - "LeFnord"
+    multi-ecosystem-group: ci-tooling
+    patterns: ["*"]

@@ -1,0 +1,6 @@
+# frozen_string_literal: true
+
+eval_gemfile '../../Gemfile'
+
+gem 'commonmarker', '~> 3.0', require: false
+gem 'ruby-gem-release', '0.10.0', require: false

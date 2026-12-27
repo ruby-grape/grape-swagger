@@ -33,6 +33,7 @@ jobs:
 
           tools = Bundler::Definition.build('gemfiles/release/tools/Gemfile', nil, false)
           gem = tools.dependencies.find { |dep| dep.name == 'ruby-gem-release' }
+          abort 'ruby-gem-release is missing from gemfiles/release/tools/Gemfile' unless gem
           unless gem.requirement == Gem::Requirement.new(version)
             abort "Update ruby-gem-release (#{gem.requirement}) to match the release workflow (#{version})"
           end

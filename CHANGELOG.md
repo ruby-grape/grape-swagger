@@ -6,6 +6,7 @@
 
 #### Fixes
 
+* [#1037](https://github.com/ruby-grape/grape-swagger/pull/1037): Upgrade `ruby-gem-release` and its workflow to 0.12.0 and fix Dependabot updates for release gems - [@dependabot](https://github.com/dependabot), [@numbata](https://github.com/numbata).
 * [#1032](https://github.com/ruby-grape/grape-swagger/pull/1032): Fix braces in the middle of a nested param name that contains the name of the array when `array_use_braces` is true - [@vikashagarwal](https://github.com/vikashagarwal).
 * [#1035](https://github.com/ruby-grape/grape-swagger/pull/1035): Require changelog entries under the unreleased version again - [@vikashagarwal](https://github.com/vikashagarwal).
 * [#1031](https://github.com/ruby-grape/grape-swagger/pull/1031): Use the changelog for GitHub Release notes and make placeholders optional - [@dependabot](https://github.com/dependabot), [@numbata](https://github.com/numbata).

@@ -50,7 +50,7 @@ Maintainers set these up once before the first release:
 - A `release` environment in the repository settings, with required reviewers and a deployment branch rule that only allows `master`.
 - Permission for the Actions token to push the release commit and tag to `master`.
 
-Then dispatch the Release workflow once with `dry-run` enabled (`gh workflow run release.yml -f dry-run=true`). It checks Trusted Publishing and the token's push permissions without publishing anything, and waits for the same `release` environment approval as a real run. It does not validate the changelog, so a green dry run does not guarantee the real run passes.
+Then dispatch the Release workflow once with `dry-run` enabled (`gh workflow run release.yml -f dry-run=true`). After the usual approval, it checks Trusted Publishing and push permissions, prepares the changelog, runs the tests, and builds the gem without publishing it.
 
 ### Make an Announcement
 

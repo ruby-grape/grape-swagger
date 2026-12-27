@@ -8,11 +8,12 @@ on:
         type: string
         required: false
       dry-run:
-        description: Check the release prerequisites without publishing.
+        description: Validate, test, and build the gem without publishing.
         type: boolean
         default: false
 
 permissions:
+  actions: read
   contents: write
   id-token: write
 

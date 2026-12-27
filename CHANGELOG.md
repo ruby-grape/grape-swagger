@@ -7,6 +7,8 @@
 #### Fixes
 
 * [#1032](https://github.com/ruby-grape/grape-swagger/pull/1032): Fix braces in the middle of a nested param name that contains the name of the array when `array_use_braces` is true - [@vikashagarwal](https://github.com/vikashagarwal).
+* [#1035](https://github.com/ruby-grape/grape-swagger/pull/1035): Require changelog entries under the unreleased version again - [@vikashagarwal](https://github.com/vikashagarwal).
+* [#1031](https://github.com/ruby-grape/grape-swagger/pull/1031): Use the changelog for GitHub Release notes and make placeholders optional - [@dependabot](https://github.com/dependabot), [@numbata](https://github.com/numbata).
 * Your contribution here.
 
 ### 2.3.0 (2026-12-14)

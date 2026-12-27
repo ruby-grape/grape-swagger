@@ -11,5 +11,5 @@ jobs:
       actions: read
       issues: write
       pull-requests: write
-    uses: danger/danger-pr-comment/.github/workflows/danger-comment.yml@v0.3.0
+    uses: danger/danger-pr-comment/.github/workflows/danger-comment.yml@645e89bcc7be89ee7e8362166110b05cbced8e59 # v0.3.0
     secrets: inherit

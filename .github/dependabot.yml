@@ -1,20 +1,21 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://help.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
-
 version: 2
-updates:
-  - package-ecosystem: "bundler" # See documentation for possible values
-    directory: "/" # Location of package manifests
+
+# The release workflow and the ruby-gem-release gem must be on the same
+# version, so they are updated together in one pull request.
+multi-ecosystem-groups:
+  dependencies:
     schedule:
       interval: "weekly"
       day: "friday"
     assignees:
       - "LeFnord"
+
+updates:
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule: 
-      interval: weekly
-    assignees: 
-     - "LeFnord"
+    patterns: ["*"]
+    multi-ecosystem-group: "dependencies"
+  - package-ecosystem: "bundler"
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: "dependencies"

@@ -31,6 +31,8 @@ The local Bundler release tasks (`rake release`, `release:rubygem_push`, and `re
 
 The `release` environment in GitHub requires an approval before the workflow publishes. Maintainers listed as reviewers approve the run.
 
+The `ruby-gem-release` gem in the Gemfile and the reusable workflow in [release.yml](.github/workflows/release.yml) must be on the same version. Dependabot updates both in one pull request.
+
 ### If a Release Fails
 
 Do not merge anything into `master` while a release runs. If `master` moves before the gem is published, the release stops safely and a new dispatch starts clean. If it moves after publication, the gem is on RubyGems but the push fails with `Default branch advanced; start a new release`, leaving no tag, release commit, GitHub Release, or next version, and a new dispatch does not repair that. Recover from the artifacts the run preserved, following [Default Branch Advanced During Publication](https://github.com/dblock/ruby-gem-release/blob/master/docs/actions/release.md#default-branch-advanced-during-publication) in the ruby-gem-release documentation.

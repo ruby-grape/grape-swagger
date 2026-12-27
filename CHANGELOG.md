@@ -2,6 +2,7 @@
 
 #### Features
 
+* [#1036](https://github.com/ruby-grape/grape-swagger/pull/1036): Pin GitHub Actions to commit SHAs, and have Dependabot update ruby-gem-release and its release workflow in one pull request - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 #### Fixes

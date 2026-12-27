@@ -21,5 +21,6 @@ jobs:
     uses: dblock/ruby-gem-release/.github/workflows/release.yml@59b9de0896240d2ad97ef3b5ff17c20b2f1571ae # v0.10.0
     with:
       ruby-version: '3.4'
+      gemfile: gemfiles/release.gemfile
       version: ${{ inputs.version }}
       dry-run: ${{ inputs.dry-run }}

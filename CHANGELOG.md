@@ -6,7 +6,7 @@
 
 #### Fixes
 
-* Your contribution here.
+* [#1031](https://github.com/ruby-grape/grape-swagger/pull/1031): Use the changelog for GitHub Release notes and allow releases without placeholder lines by upgrading `ruby-gem-release` to 0.10.0 in a separate release Gemfile - [@dependabot](https://github.com/dependabot), [@numbata](https://github.com/numbata).
 
 ### 2.3.0 (2026-12-14)
 

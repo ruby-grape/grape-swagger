@@ -11,7 +11,14 @@ bundle install
 rake
 ```
 
-Make sure the "Next" section in [CHANGELOG.md](CHANGELOG.md) lists the changes for the release. A release with only placeholder notes is refused. Keep at least one `* Your contribution here.` line in the section (until ruby-gem-release includes #90 and #91), because the workflow removes the placeholder lines and refuses a section that has none.
+Make sure the "Next" section in [CHANGELOG.md](CHANGELOG.md) lists the changes for the release. The workflow uses these notes for the GitHub Release. Placeholder lines are optional and do not count as release notes.
+
+The workflow uses [gemfiles/release.gemfile](gemfiles/release.gemfile) to install the release tools alongside the project's dependencies. To run the same checks locally with Ruby 3.3 or later:
+
+```
+BUNDLE_GEMFILE=gemfiles/release.gemfile bundle install
+BUNDLE_GEMFILE=gemfiles/release.gemfile bundle exec rake
+```
 
 Dispatch the Release workflow from the `master` branch, either from the Actions tab or from the command line. Leave `version` empty to release the version in [lib/grape-swagger/version.rb](lib/grape-swagger/version.rb).
 

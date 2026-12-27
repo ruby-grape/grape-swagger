@@ -22,6 +22,21 @@ jobs:
           bundler-cache: true
       - name: Run rubocop
         run: bundle exec rubocop --parallel --format progress
+      - name: Check that the release gem matches the workflow version
+        shell: ruby {0}
+        run: |
+          require 'bundler'
+
+          workflow = File.read('.github/workflows/release.yml')
+          version = workflow[%r{ruby-gem-release/.+@\h{40} # v(\d+\.\d+\.\d+)}, 1]
+          abort 'Missing ruby-gem-release workflow version' unless version
+
+          tools = Bundler::Definition.build('gemfiles/release/tools/Gemfile', nil, false)
+          gem = tools.dependencies.find { |dep| dep.name == 'ruby-gem-release' }
+          abort 'ruby-gem-release is missing from gemfiles/release/tools/Gemfile' unless gem
+          unless gem.requirement == Gem::Requirement.new(version)
+            abort "Update ruby-gem-release (#{gem.requirement}) to match the release workflow (#{version})"
+          end
   test:
     strategy:
       matrix:

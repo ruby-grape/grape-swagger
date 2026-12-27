@@ -32,7 +32,7 @@ module GrapeSwagger
 
         def add_braces(parameter, related_parameters)
           param_name = parameter[:name].gsub(/\A(.*)\[\]\z/, '\1')
-          related_parameters.each { |p| p[:name] = p[:name].gsub(param_name, "#{param_name}[]") }
+          related_parameters.each { |p| p[:name] = p[:name].sub(param_name, "#{param_name}[]") }
         end
 
         def add_array(parameter, related_parameters)

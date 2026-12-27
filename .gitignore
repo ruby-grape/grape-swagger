@@ -18,7 +18,6 @@ test/dummy/log/*.log
 test/dummy/tmp/
 test/dummy/.sass-cache
 Gemfile.lock
-gemfiles/release.gemfile.lock
 
 # Have editor/IDE/OS specific files you need to ignore? Consider using a global gitignore:
 #

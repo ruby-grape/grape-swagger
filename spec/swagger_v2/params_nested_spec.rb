@@ -48,6 +48,19 @@ describe 'nested group params' do
             { 'declared_params' => declared(params) }
           end
 
+          desc 'nested names that contain the name of the array' do
+            consumes ['application/x-www-form-urlencoded']
+          end
+          params do
+            requires :item, type: Array do
+              requires :item_id, type: Integer
+              optional :line_item_id, type: Integer
+            end
+          end
+          post '/nested_similar_names' do
+            { 'declared_params' => declared(params) }
+          end
+
           add_swagger_documentation array_use_braces: array_use_braces
         end
       end
@@ -83,6 +96,22 @@ describe 'nested group params' do
               { 'in' => 'formData', 'name' => 'a_hash[b_hash][param_2]', 'required' => true, 'type' => 'string' },
               { 'in' => 'formData', 'name' => "a_hash[c_array]#{braces}[param_3]", 'required' => true, 'type' => 'array', 'items' => { 'type' => 'string' } },
               { 'in' => 'formData', 'name' => 'a_hash_foo', 'required' => true, 'type' => 'string' }
+            ]
+          )
+        end
+      end
+
+      describe 'retrieves the documentation for nested names that contain the name of the array' do
+        subject do
+          get '/swagger_doc/nested_similar_names'
+          JSON.parse(last_response.body)
+        end
+
+        specify do
+          expect(subject['paths']['/nested_similar_names']['post']['parameters']).to eql(
+            [
+              { 'in' => 'formData', 'name' => "item#{braces}[item_id]", 'required' => true, 'type' => 'array', 'items' => { 'type' => 'integer', 'format' => 'int32' } },
+              { 'in' => 'formData', 'name' => "item#{braces}[line_item_id]", 'required' => false, 'type' => 'array', 'items' => { 'type' => 'integer', 'format' => 'int32' } }
             ]
           )
         end

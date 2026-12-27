@@ -23,7 +23,7 @@ describe GrapeSwagger::DocMethods::FormatData do
         expect(subject.to_format(params).first).to include(name: "param1#{braces}[param2]", type: 'array')
       end
 
-      it 'adds no braces to a nested name that contains the name of the array' do
+      it 'does not add braces inside a nested name that contains the name of the array' do
         params.last[:name] = 'param1[param1_id]'
         expect(subject.to_format(params).first).to include(name: "param1#{braces}[param1_id]")
       end

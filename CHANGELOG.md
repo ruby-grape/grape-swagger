@@ -6,6 +6,7 @@
 
 #### Fixes
 
+* [#1035](https://github.com/ruby-grape/grape-swagger/pull/1035): Require changelog entries under the unreleased version again - [@vikashagarwal](https://github.com/vikashagarwal).
 * Your contribution here.
 
 ### 2.3.0 (2026-12-14)

@@ -22,7 +22,7 @@ updates:
     directory: "/gemfiles/release"
     multi-ecosystem-group: ci-tooling
     patterns: ["*"]
-    # The root Gemfile is loaded from here too; its gems are already covered above.
+    # Dependabot already checks the inherited gems in the root Gemfile.
     allow:
       - dependency-name: "ruby-gem-release"
       - dependency-name: "commonmarker"

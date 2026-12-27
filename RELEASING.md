@@ -11,9 +11,9 @@ bundle install
 rake
 ```
 
-Make sure the "Next" section in [CHANGELOG.md](CHANGELOG.md) lists the changes for the release. The workflow uses these notes for the GitHub Release. Placeholder lines are optional and do not count as release notes.
+The workflow uses the "Next" section in [CHANGELOG.md](CHANGELOG.md) for the GitHub Release notes. Include at least one change. Placeholders are optional and do not count.
 
-The workflow uses [gemfiles/release/Gemfile](gemfiles/release/Gemfile) to install the release tools alongside the project's dependencies. To run the same checks locally with Ruby 3.3 or later:
+To run the tests and RuboCop with the [release bundle](gemfiles/release/Gemfile), use Ruby 3.3 or later:
 
 ```
 BUNDLE_GEMFILE=gemfiles/release/Gemfile bundle install

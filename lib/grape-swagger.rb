@@ -17,7 +17,14 @@ require 'grape-swagger/token_owner_resolver'
 
 module GrapeSwagger
   class << self
-    attr_writer :schema_name_generator
+    def schema_name_generator=(generator)
+      unless generator.nil? || generator.respond_to?(:call)
+        raise ArgumentError,
+              'schema_name_generator must respond to call or be nil'
+      end
+
+      @schema_name_generator = generator
+    end
 
     def model_parsers
       @model_parsers ||= GrapeSwagger::ModelParsers.new

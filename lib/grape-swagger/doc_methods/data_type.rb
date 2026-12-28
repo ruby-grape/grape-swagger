@@ -50,7 +50,7 @@ module GrapeSwagger
         def parse_entity_name(model)
           return model.entity_name if model.respond_to?(:entity_name)
           # Lowercase names ('string', 'object', ...) are documentation types, never model classes
-          return model if model.is_a?(String) && model.match?(/\A[a-z]/)
+          return model.to_s if (model.is_a?(String) || model.is_a?(Symbol)) && model.to_s.match?(/\A[a-z]/)
 
           GrapeSwagger.schema_name_generator.call(model)
         end

@@ -58,7 +58,28 @@ describe 'license hash and custom schema_name_generator in Swagger 2.0' do
       expect(GrapeSwagger::DocMethods::DataType.parse_entity_name(Pets::Dog)).to eq('CustomDog')
     end
 
+    it 'rejects a non-callable generator at configuration time' do
+      expect { GrapeSwagger.schema_name_generator = false }.to raise_error(ArgumentError, /schema_name_generator/)
+    end
+
+    it 'restores the default naming convention with nil' do
+      GrapeSwagger.schema_name_generator = nil
+      expect(GrapeSwagger::DocMethods::DataType.parse_entity_name('Pets::Dog')).to eq('Pets_Dog')
+    end
+
+    it 'prefers the model entity_name' do
+      model = Class.new do
+        def self.entity_name
+          'Puppy'
+        end
+      end
+      expect(GrapeSwagger::DocMethods::DataType.parse_entity_name(model)).to eq('Puppy')
+    end
+
     it 'leaves lowercase documentation types such as string and object alone' do
+      expect(GrapeSwagger::DocMethods::DataType.call(:integer)).to eq('integer')
+      expect(GrapeSwagger::DocMethods::DataType.call(type: :string)).to eq('string')
+      expect(GrapeSwagger::DocMethods::DataType.call(type: :object)).to eq('object')
       expect(GrapeSwagger::DocMethods::DataType.call('string')).to eq('string')
       expect(GrapeSwagger::DocMethods::DataType.call(type: 'object')).to eq('object')
     end

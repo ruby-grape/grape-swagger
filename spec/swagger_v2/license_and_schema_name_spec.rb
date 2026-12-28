@@ -71,25 +71,44 @@ describe 'license hash and custom schema_name_generator in Swagger 2.0' do
 
   describe 'schema_name_generator' do
     let(:app) do
+      stub_const('Pets', Module.new)
+      stub_const('Pets::Owner', Class.new(Grape::Entity) do
+        expose :id, documentation: { type: Integer }
+      end)
+      stub_const('Pets::Dog', Class.new(Grape::Entity) do
+        expose :name, documentation: { type: :string }
+        expose :owner, using: Pets::Owner, documentation: { type: Pets::Owner }
+        expose :token, documentation: { type: String, in: 'header', required: true }
+      end)
+
       Class.new(Grape::API) do
-        get('/x') { {} }
+        desc 'Fetch a dog' do
+          success model: Pets::Dog
+        end
+        get('/dogs') { {} }
         add_swagger_documentation
       end
     end
 
     around do |example|
-      original = GrapeSwagger.instance_variable_get(:@schema_name_generator)
+      original = GrapeSwagger.schema_name_generator
       GrapeSwagger.schema_name_generator = ->(model) { "Custom#{model.to_s.split('::').last}" }
       example.run
     ensure
-      GrapeSwagger.instance_variable_set(:@schema_name_generator, original)
+      GrapeSwagger.schema_name_generator = original
     end
 
-    it 'names models through the configured generator' do
-      stub_const('Pets', Module.new)
-      stub_const('Pets::Dog', Class.new)
+    it 'uses the generated names for definitions and their response and nested references' do
+      get '/swagger_doc'
+      document = JSON.parse(last_response.body)
+      dog = document.fetch('definitions').fetch('CustomDog')
 
-      expect(GrapeSwagger::DocMethods::DataType.parse_entity_name(Pets::Dog)).to eq('CustomDog')
+      expect(document.dig('paths', '/dogs', 'get', 'responses', '200', 'schema', '$ref')).to eq('#/definitions/CustomDog')
+      expect(dog.dig('properties', 'owner', '$ref')).to eq('#/definitions/CustomOwner')
+      expect(document['definitions']).to have_key('CustomOwner')
+      expect(dog.dig('properties', 'name', 'type')).to eq('string')
+      expect(dog['properties']).not_to have_key('token')
+      expect(dog['required']).to eq(%w[name owner])
     end
 
     it 'rejects a non-callable generator at configuration time' do

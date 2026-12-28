@@ -13,18 +13,13 @@ module GrapeSwagger
           )
 
           paths, definitions = endpoint.path_and_definition_objects(combi_routes, options)
-          tags = tags_from(paths, options)
+          tags = GrapeSwagger::DocMethods.tags_from(paths, options)
 
           output[:tags] = tags unless tags.empty? || paths.blank?
           output[:paths] = paths unless paths.blank?
           output[:definitions] = definitions unless definitions.blank?
 
           output
-        end
-
-        def tags_from(paths, options)
-          tags = GrapeSwagger::DocMethods::TagNameDescription.build(paths)
-          GrapeSwagger::DocMethods::RouteRules.merge_tags(tags, options[:tags])
         end
       end
     end

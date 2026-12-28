@@ -22,6 +22,12 @@ describe 'namespace tags check' do
       JSON.parse(last_response.body)
     end
 
+    it 'uses the tags supplied by a DocMethods.tags_from override' do
+      allow(GrapeSwagger::DocMethods).to receive(:tags_from).and_return([{ name: 'Rivers' }])
+
+      expect(subject['tags']).to eq([{ 'name' => 'Rivers' }])
+    end
+
     specify do
       expect(subject['tags']).to eql(
         [

@@ -45,7 +45,8 @@ module GrapeSwagger
     FORMATTER_METHOD = %i[format default_format default_error_formatter].freeze
 
     def self.tags_from(paths, options)
-      OutputBuilder.tags_from(paths, options)
+      tags = TagNameDescription.build(paths)
+      RouteRules.merge_tags(tags, options[:tags])
     end
 
     def self.output_path_definitions(combi_routes, endpoint, target_class, options)

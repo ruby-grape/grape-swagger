@@ -1596,7 +1596,7 @@ end
 
 To customize schema names for all APIs in the process, set a callable at boot
 before generating documentation. The callable receives a model class with a registered
-parser and returns a definition name. Choose a unique name for each model in a document.
+parser and must return a nonblank string. Choose a unique name for each model in a document.
 Models with the same name share the first definition generated.
 
 ```ruby

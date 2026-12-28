@@ -52,7 +52,10 @@ module GrapeSwagger
           return model.entity_name if model.respond_to?(:entity_name)
           return default_entity_name(model) unless model.is_a?(Class) && GrapeSwagger.model_parsers.find(model)
 
-          GrapeSwagger.schema_name_generator.call(model)
+          name = GrapeSwagger.schema_name_generator.call(model)
+          return name if name.is_a?(String) && name.present?
+
+          raise ArgumentError, "schema_name_generator for #{model} must return a nonblank String, got #{name.inspect}"
         end
 
         def default_entity_name(model)

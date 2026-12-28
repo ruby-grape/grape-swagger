@@ -145,6 +145,14 @@ describe 'license hash and custom schema_name_generator in Swagger 2.0' do
       expect { GrapeSwagger.schema_name_generator = false }.to raise_error(ArgumentError, /schema_name_generator/)
     end
 
+    [nil, :dog, 42, '', '  '].each do |result|
+      it "identifies the generator and model when the result is #{result.inspect}" do
+        GrapeSwagger.schema_name_generator = ->(_model) { result }
+
+        expect { get '/swagger_doc' }.to raise_error(ArgumentError, /schema_name_generator.*Pets::Dog.*String/)
+      end
+    end
+
     it 'restores the default naming convention with nil' do
       GrapeSwagger.schema_name_generator = nil
       expect(GrapeSwagger::DocMethods::DataType.parse_entity_name('Pets::Dog')).to eq('Pets_Dog')

@@ -10,17 +10,19 @@ module GrapeSwagger
       class << self
         # `token_owner` is a lambda that resolves the token owner on first use, or nil when
         # `token_owner:` is not configured. Hidden procs are only evaluated when they are reached.
-        def hidden_route?(route, token_owner)
+        def hidden_route?(route, token_owner, &predicate)
+          predicate ||= method(:evaluate_hidden)
           route_hidden = route.settings.try(:[], :swagger).try(:[], :hidden)
           hidden_val = route.hidden
           route_hidden = hidden_val unless hidden_val.nil?
-          evaluate_hidden(route_hidden, token_owner)
+          predicate.call(route_hidden, token_owner)
         end
 
-        def hidden_parameter?(value, token_owner)
+        def hidden_parameter?(value, token_owner, &predicate)
+          predicate ||= method(:evaluate_hidden)
           return false if value[:required]
 
-          evaluate_hidden(value.dig(:documentation, :hidden), token_owner)
+          predicate.call(value.dig(:documentation, :hidden), token_owner)
         end
 
         def evaluate_hidden(hidden, token_owner)
@@ -34,9 +36,10 @@ module GrapeSwagger
           value.to_s.casecmp('file').zero?
         end
 
-        def produces(route, format)
+        def produces(route, format, &predicate)
+          predicate ||= method(:file_response?)
           produces = route.produces
-          return ['application/octet-stream'] if file_response?(route.success) && !produces.present?
+          return ['application/octet-stream'] if predicate.call(route.success) && !produces.present?
 
           route_mime_types = ProducesConsumes.call(produces) if produces.present?
           route_mime_types.presence || ProducesConsumes.call(format)

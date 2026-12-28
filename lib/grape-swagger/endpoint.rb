@@ -164,7 +164,7 @@ module Grape
     end
 
     def produces_object(route, format)
-      GrapeSwagger::DocMethods::RouteRules.produces(route, format)
+      GrapeSwagger::DocMethods::RouteRules.produces(route, format, &method(:file_response?))
     end
 
     def consumes_object(route, format)
@@ -421,11 +421,15 @@ module Grape
     end
 
     def hidden?(route, options)
-      GrapeSwagger::DocMethods::RouteRules.hidden_route?(route, lazy_token_owner(options))
+      GrapeSwagger::DocMethods::RouteRules.hidden_route?(route, lazy_token_owner(options), &method(:evaluate_hidden))
     end
 
     def hidden_parameter?(value, token_owner)
-      GrapeSwagger::DocMethods::RouteRules.hidden_parameter?(value, token_owner)
+      GrapeSwagger::DocMethods::RouteRules.hidden_parameter?(value, token_owner, &method(:evaluate_hidden))
+    end
+
+    def evaluate_hidden(hidden, token_owner)
+      GrapeSwagger::DocMethods::RouteRules.evaluate_hidden(hidden, token_owner)
     end
 
     # Resolves the token owner at most once, and only if a hidden proc asks for it.

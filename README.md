@@ -486,6 +486,10 @@ add_swagger_documentation \
 
 A hash merged into the `info` key of the JSON documentation.
 
+You can also pass `license: { name: 'MIT', url: 'https://opensource.org/licenses/MIT' }` in `info`.
+String and symbol keys work. A blank or missing URL falls back to `license_url`.
+Swagger 2.0 output omits the license if its name is blank.
+
 #### array_use_braces: <a name="array_use_braces"></a>
 
 ```ruby
@@ -1288,6 +1292,11 @@ or, for more definitions:
 route_setting :x_def, [{ for: 422, other: 'stuff' }, { for: 200, some: 'stuff' }]
 ```
 
+To mark a Grape parameter as nullable in Swagger 2.0, use
+`optional :nickname, type: String, documentation: { nullable: true }`.
+This emits `x-nullable: true` and takes precedence over `x: { nullable: false }`.
+For a grape-swagger-entity exposure, use `documentation: { x: { nullable: true } }`.
+
 - `params` extension, add a `x` key to the `documentation` hash :
 ```ruby
 requires :foo, type: String, documentation: { x: { some: 'stuff' } }
@@ -1584,6 +1593,16 @@ end
 ```
 
 ### Documented class/definition
+
+To customize schema names for all APIs in the process, set a callable at boot
+before generating documentation. It receives the model and returns the definition name.
+
+```ruby
+GrapeSwagger.schema_name_generator = ->(model) { "Api#{model.to_s.split('::').last}" }
+```
+
+A model's `entity_name` takes precedence. Lowercase documentation types such as
+`'string'` and `:object` bypass the generator. Assign `nil` to restore default naming.
 
 You can set the name of the Entity when being documented via `#entity_name`:
 

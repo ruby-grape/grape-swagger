@@ -157,8 +157,9 @@ module Grape
       produces = route.produces
       return ['application/octet-stream'] if file_response?(route.success) && !produces.present?
 
-      route_mime_types = GrapeSwagger::DocMethods::ProducesConsumes.call(produces) if produces.present?
-      route_mime_types.presence || GrapeSwagger::DocMethods::ProducesConsumes.call(format)
+      content_types = declared_content_types(route)
+      route_mime_types = GrapeSwagger::DocMethods::ProducesConsumes.call(produces, content_types:) if produces.present?
+      route_mime_types.presence || GrapeSwagger::DocMethods::ProducesConsumes.call(format, content_types:)
     end
 
     SUPPORTS_CONSUMES = %i[post put patch].freeze
@@ -166,7 +167,10 @@ module Grape
     def consumes_object(route, format)
       return unless SUPPORTS_CONSUMES.include?(route.request_method.downcase.to_sym)
 
-      GrapeSwagger::DocMethods::ProducesConsumes.call(route.settings.dig(:description, :consumes) || format)
+      GrapeSwagger::DocMethods::ProducesConsumes.call(
+        route.settings.dig(:description, :consumes) || format,
+        content_types: declared_content_types(route)
+      )
     end
 
     def params_object(route, options, path, consumes)
@@ -267,6 +271,12 @@ module Grape
     end
 
     private
+
+    # The formats declared with `content_type` for this route, inherited ones included.
+    def declared_content_types(route)
+      declared = route.app&.inheritable_setting&.namespace_stackable
+      ((declared && declared[:content_types]) || []).reduce({}, :merge)
+    end
 
     def default_code_from_route(route)
       # `route.default` is OrderedOptions / Hash#default, not the desc key. Grape < 4 keeps

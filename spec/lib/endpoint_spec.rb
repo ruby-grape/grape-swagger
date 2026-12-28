@@ -12,6 +12,32 @@ describe Grape::Endpoint do
     end
   end
 
+  it 'uses the endpoint file predicate for both the media type and response schema' do
+    route = OpenStruct.new(success: 'Download', request_method: 'GET', settings: {})
+    allow(subject).to receive(:file_response?).with('Download').and_return(true)
+    allow(subject).to receive(:codes).and_return([{ code: 200, model: 'Download' }])
+
+    expect(subject.produces_object(route, :json)).to eq(['application/octet-stream'])
+    expect(subject.response_object(route, {})[200]['schema']).to eq(type: 'file')
+  end
+
+  it 'uses the endpoint tag hook for untagged operations' do
+    route = OpenStruct.new(request_method: 'GET', settings: {})
+    allow(subject).to receive(:params_object)
+    allow(subject).to receive(:response_object)
+    allow(subject).to receive(:tag_object).with(route, '/pets').and_return(['Animals'])
+
+    expect(subject.method_object(route, {}, '/pets').last[:tags]).to eq(['Animals'])
+  end
+
+  it 'uses the endpoint hidden predicate for routes and optional parameters' do
+    route = OpenStruct.new(settings: {}, hidden: false)
+    allow(subject).to receive(:evaluate_hidden).with(false, nil).and_return(true)
+
+    expect(subject.send(:hidden?, route, {})).to be(true)
+    expect(subject.send(:hidden_parameter?, { documentation: { hidden: false } }, nil)).to be(true)
+  end
+
   describe '.content_types_for' do
     describe 'defined on target_class' do
       let(:own_json) { 'text/own-json' }

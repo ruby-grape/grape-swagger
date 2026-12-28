@@ -5,11 +5,12 @@ module GrapeSwagger
     class BuildModelDefinition
       class << self
         def build(_model, properties, required, other_def_properties = {})
-          definition = { type: 'object', properties: properties }.merge(other_def_properties)
+          if required.is_a?(Array)
+            property_keys = properties.keys.map(&:to_s)
+            required = required.select { |name| property_keys.include?(name.to_s) }
+          end
 
-          definition[:required] = required if required.is_a?(Array) && required.any?
-
-          definition
+          object_definition(properties, required, other_def_properties)
         end
 
         def parse_params_from_model(parsed_response, model, model_name)
@@ -52,15 +53,24 @@ module GrapeSwagger
           [properties, other_properties]
         end
 
-        def parse_refs_and_models(refs_or_models, model)
+        def parse_refs_and_models(refs_or_models, _model)
           refs_or_models.map do |ref_or_models|
             if ref_or_models.is_a?(Hash) && ref_or_models.keys.first == '$ref'
               ref_or_models
             else
               properties, required = ref_or_models
-              GrapeSwagger::DocMethods::BuildModelDefinition.build(model, properties, required)
+              # An allOf member can require a property declared by a sibling.
+              object_definition(properties, required)
             end
           end
+        end
+
+        private
+
+        def object_definition(properties, required, other_def_properties = {})
+          definition = { type: 'object', properties: properties }.merge(other_def_properties)
+          definition[:required] = required if required.is_a?(Array) && required.any?
+          definition
         end
       end
     end

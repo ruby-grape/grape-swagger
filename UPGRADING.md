@@ -1,5 +1,12 @@
 ## Upgrading Grape-swagger
 
+### Upgrading to >= 2.3.2
+
+- **Swagger 2.0 licenses need a name.** A hash in `info[:license]` now supplies the license name and URL directly. If you previously supplied only `license_url`, add a license name to keep the license in the output.
+- **Check custom model parsers.** At the top level of a standalone definition, `required` now drops names missing from `properties`, such as header fields. If the list becomes empty, the definition omits it. Nested blocks keep the lists supplied by the parser. Each `allOf` member also keeps its list because another member can declare the property.
+- **Custom schema naming can change model references.** When you set `GrapeSwagger.schema_name_generator`, a documentation type such as `'NamedPet'` that resolves to a registered model uses the model's `entity_name` or generated name. In a request body this can turn a literal `type` into a `$ref`. Default naming preserves the literal type.
+- **Parameter documentation with `nullable: true` now emits `x-nullable: true`.** Remove any conflicting `x: { nullable: false }` setting or remove `nullable: true` to keep the explicit false value.
+
 ### Upgrading to >= 2.3.0
 
 - **`desc(..., default_response:)` is the supported spelling for a default response.** The README previously documented `default:`, but grape-swagger only ever read `default_response:`, so the documented form was a silent no-op. 2.3 reads both. Prefer `default_response:`; `default:` remains until grape-swagger 3.0. (Grape itself is also renaming that key; see [ruby-grape/grape#2862](https://github.com/ruby-grape/grape/pull/2862).)

@@ -48,14 +48,25 @@ module GrapeSwagger
         end
 
         def parse_entity_name(model)
-          if model.respond_to?(:entity_name)
-            model.entity_name
-          elsif model.to_s.end_with?('::Entity', '::Entities')
-            model.to_s.split('::')[0..-2].join('_')
-          elsif model.to_s.start_with?('Entity::', 'Entities::', 'Representable::')
-            model.to_s.split('::')[1..-1].join('_')
+          generator = GrapeSwagger.schema_name_generator
+          model = model.safe_constantize || model if generator && model.is_a?(String) && model.match?(/\A(?:::)?[A-Z]/)
+          return model.entity_name if model.respond_to?(:entity_name)
+          return default_entity_name(model) unless generator && registered_model?(model)
+
+          name = generator.call(model)
+          return name if name.is_a?(String) && name.present?
+
+          raise ArgumentError, "schema_name_generator for #{model} must return a nonblank String, got #{name.inspect}"
+        end
+
+        def default_entity_name(model)
+          name = model.to_s
+          if name.end_with?('::Entity', '::Entities')
+            name.split('::')[0..-2].join('_')
+          elsif name.start_with?('Entity::', 'Entities::', 'Representable::')
+            name.split('::')[1..-1].join('_')
           else
-            model.to_s.split('::').join('_')
+            name.split('::').join('_')
           end
         end
 
@@ -95,6 +106,12 @@ module GrapeSwagger
 
         def collections
           %w[csv ssv tsv pipes multi brackets]
+        end
+
+        private
+
+        def registered_model?(model)
+          model.is_a?(Class) && GrapeSwagger.model_parsers.find(model)
         end
       end
 

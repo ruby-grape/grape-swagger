@@ -48,11 +48,12 @@ module GrapeSwagger
         end
 
         def parse_entity_name(model)
-          model = model.safe_constantize || model if model.is_a?(String) && model.match?(/\A(?:::)?[A-Z]/)
+          generator = GrapeSwagger.schema_name_generator
+          model = model.safe_constantize || model if generator && model.is_a?(String) && model.match?(/\A(?:::)?[A-Z]/)
           return model.entity_name if model.respond_to?(:entity_name)
-          return default_entity_name(model) unless model.is_a?(Class) && GrapeSwagger.model_parsers.find(model)
+          return default_entity_name(model) unless generator && registered_model?(model)
 
-          name = GrapeSwagger.schema_name_generator.call(model)
+          name = generator.call(model)
           return name if name.is_a?(String) && name.present?
 
           raise ArgumentError, "schema_name_generator for #{model} must return a nonblank String, got #{name.inspect}"
@@ -105,6 +106,12 @@ module GrapeSwagger
 
         def collections
           %w[csv ssv tsv pipes multi brackets]
+        end
+
+        private
+
+        def registered_model?(model)
+          model.is_a?(Class) && GrapeSwagger.model_parsers.find(model)
         end
       end
 

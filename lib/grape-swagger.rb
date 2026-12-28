@@ -17,6 +17,8 @@ require 'grape-swagger/token_owner_resolver'
 
 module GrapeSwagger
   class << self
+    attr_reader :schema_name_generator
+
     def schema_name_generator=(generator)
       unless generator.nil? || generator.respond_to?(:call)
         raise ArgumentError,
@@ -32,10 +34,6 @@ module GrapeSwagger
 
     def request_param_parsers
       @request_param_parsers ||= GrapeSwagger::RequestParamParserRegistry.new
-    end
-
-    def schema_name_generator
-      @schema_name_generator ||= DocMethods::DataType.method(:default_entity_name)
     end
   end
   autoload :Rake, 'grape-swagger/rake/oapi_tasks'

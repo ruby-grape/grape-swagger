@@ -134,11 +134,40 @@ describe 'license hash and custom schema_name_generator in Swagger 2.0' do
       expect(document['definitions']).to have_key('ApiDog')
     end
 
-    it 'resolves a model named in documentation before calling the generator' do
-      stub_const('NamedPet', Class.new(Grape::Entity))
-      GrapeSwagger.schema_name_generator = ->(model) { "Api#{model.name}" }
+    context 'when a documentation type names a model with an entity_name' do
+      let(:app) do
+        stub_const('NamedPet', Class.new(Grape::Entity) do
+          def self.entity_name
+            'PetRecord'
+          end
 
-      expect(GrapeSwagger::DocMethods::DataType.call(type: 'NamedPet')).to eq('ApiNamedPet')
+          expose :id, documentation: { type: Integer }
+        end)
+
+        Class.new(Grape::API) do
+          params do
+            optional :pet, type: String, documentation: { type: 'NamedPet' }
+          end
+          post('/pets') { {} }
+          add_swagger_documentation
+        end
+      end
+
+      it 'keeps the literal type when using default naming' do
+        GrapeSwagger.schema_name_generator = nil
+        get '/swagger_doc'
+        definitions = JSON.parse(last_response.body).fetch('definitions')
+
+        expect(definitions.dig('postPets', 'properties', 'pet')).to include('type' => 'NamedPet')
+      end
+
+      it 'respects entity_name when custom naming is enabled' do
+        get '/swagger_doc'
+        definitions = JSON.parse(last_response.body).fetch('definitions')
+
+        expect(definitions.dig('postPets', 'properties', 'pet', '$ref')).to eq('#/definitions/PetRecord')
+        expect(definitions).to have_key('PetRecord')
+      end
     end
 
     it 'rejects a non-callable generator at configuration time' do

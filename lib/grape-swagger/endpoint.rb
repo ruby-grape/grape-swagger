@@ -72,7 +72,9 @@ module Grape
       # Note: identifier is OAS 3.1 only, not included in Swagger 2.0 output
       license = license.with_indifferent_access if license.is_a?(Hash)
       name, url = license.is_a?(Hash) ? [license[:name], license[:url]] : [license, nil]
-      { name: name, url: url || license_url }.delete_if { |_, value| value.blank? }
+      return if name.blank?
+
+      { name: name, url: url.presence || license_url.presence }.compact
     end
 
     # contact

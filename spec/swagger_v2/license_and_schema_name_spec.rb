@@ -35,6 +35,40 @@ describe 'license hash and custom schema_name_generator in Swagger 2.0' do
     end
   end
 
+  describe 'license_url fallback' do
+    let(:license) { { name: 'MIT' } }
+    let(:app) do
+      configured_license = license
+      Class.new(Grape::API) do
+        get('/x') { {} }
+        add_swagger_documentation(info: { license: configured_license, license_url: 'https://example.org/license' })
+      end
+    end
+
+    it 'uses license_url when the hash omits the URL' do
+      get '/swagger_doc'
+      expect(JSON.parse(last_response.body)['info']['license']).to eq('name' => 'MIT', 'url' => 'https://example.org/license')
+    end
+
+    context 'with a blank URL' do
+      let(:license) { { name: 'MIT', url: ' ' } }
+
+      it 'falls back to license_url' do
+        get '/swagger_doc'
+        expect(JSON.parse(last_response.body)['info']['license']['url']).to eq('https://example.org/license')
+      end
+    end
+
+    context 'without a name' do
+      let(:license) { { url: 'https://example.org' } }
+
+      it 'omits the license' do
+        get '/swagger_doc'
+        expect(JSON.parse(last_response.body)['info']).not_to have_key('license')
+      end
+    end
+  end
+
   describe 'schema_name_generator' do
     let(:app) do
       Class.new(Grape::API) do

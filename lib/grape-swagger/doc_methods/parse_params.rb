@@ -28,6 +28,7 @@ module GrapeSwagger
           document_range_values(settings) unless value_type[:is_array]
           document_required(settings)
           document_length_limits(value_type)
+          document_pattern(settings)
           document_additional_properties(definitions, settings) unless value_type[:is_array]
           document_add_extensions(settings)
           document_example(settings)
@@ -210,6 +211,18 @@ module GrapeSwagger
 
           @parsed_param[min_key] = value_type[:min_length] if value_type.key?(:min_length)
           @parsed_param[max_key] = value_type[:max_length] if value_type.key?(:max_length)
+        end
+
+        # The pattern is only added to a schema with type string, which on an array is the one of its items. FormatData
+        # adds the items that are still missing here. A Regexp is ignored: a Swagger pattern should be an ECMA 262 one,
+        # without flags.
+        def document_pattern(settings)
+          pattern = settings[:pattern]
+          return unless pattern.is_a?(String)
+
+          schema = @parsed_param
+          schema = schema[:items] while schema[:type] == 'array' && schema[:items]
+          schema[:pattern] = pattern if %w[string array].include?(schema[:type])
         end
 
         def length_limit_keys(value_type)

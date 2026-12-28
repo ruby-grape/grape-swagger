@@ -3,12 +3,12 @@
 #### Features
 
 * Your contribution here.
-* [#999](https://github.com/ruby-grape/grape-swagger/pull/999): Support `GrapeSwagger.schema_name_generator=` for custom definition names and `documentation: { nullable: true }` for nullable Swagger 2.0 parameters - [@numbata](https://github.com/numbata).
+* [#999](https://github.com/ruby-grape/grape-swagger/pull/999): Customize definition names and references to models named by strings with `GrapeSwagger.schema_name_generator=`. Mark Swagger 2.0 parameters as nullable with `documentation: { nullable: true }` - [@numbata](https://github.com/numbata).
 
 #### Fixes
 
 * Your contribution here.
-* [#999](https://github.com/ruby-grape/grape-swagger/pull/999): Read the name and URL from a `license:` hash, omit licenses without a name, and remove names missing from `properties` (such as header exposures) from `required` in standalone Swagger 2.0 definitions - [@numbata](https://github.com/numbata).
+* [#999](https://github.com/ruby-grape/grape-swagger/pull/999): Read the name and URL from a `license:` hash and omit nameless licenses. Drop missing properties such as header fields from the top-level `required` list of standalone Swagger 2.0 definitions - [@numbata](https://github.com/numbata).
 
 ### 2.3.1 (2026-12-27)
 

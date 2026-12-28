@@ -54,13 +54,19 @@ module GrapeSwagger
                                 else
                                   move_params_to_new(object_type, related_nested_params)
                                 end
-            if definition.key?(:items)
-              definition[:items][:properties][property.to_sym].deep_merge!(nested_definition)
-            else
-              definition[:properties][property.to_sym].deep_merge!(nested_definition)
-            end
+            properties = definition.key?(:items) ? definition[:items][:properties] : definition[:properties]
+            property_definition = properties[property.to_sym].deep_merge!(nested_definition)
+            delete_pattern(property_definition)
           end
           definition
+        end
+
+        # Nested params turn a param documented as a string, or as an array of strings, into objects.
+        def delete_pattern(schema)
+          while schema
+            schema.delete(:pattern)
+            schema = schema[:items]
+          end
         end
 
         def build_properties(params)
@@ -179,7 +185,7 @@ module GrapeSwagger
 
         def property_keys
           %i[type format description minimum maximum exclusiveMaximum items enum default additional_properties
-             additionalProperties example minLength maxLength minProperties maxProperties]
+             additionalProperties example minLength maxLength minProperties maxProperties pattern]
         end
 
         def array_schema_keys

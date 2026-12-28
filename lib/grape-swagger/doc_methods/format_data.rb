@@ -11,7 +11,10 @@ module GrapeSwagger
             end
             parameters.reject! { |p| p[:name] == b[:name] } if move_down(b, related_parameters)
           end
-          parameters.each { |p| p.delete(:json_scalar) }
+          parameters.each do |p|
+            p.delete(:json_scalar)
+            p.delete(:pattern) if p[:type] == 'array'
+          end
         end
 
         def move_down(parameter, related_parameters)
@@ -40,12 +43,14 @@ module GrapeSwagger
             next if p.key?(:items)
 
             p_type = p[:type] == 'array' ? 'string' : p[:type]
-            p[:items] = { type: p_type, format: p[:format], enum: p[:enum], is_array: p[:is_array] }
+            p[:items] = { type: p_type, format: p[:format], enum: p[:enum], pattern: p[:pattern],
+                          is_array: p[:is_array] }
             p[:items].compact!
             p[:type] = 'array'
             p[:is_array] = parameter[:is_array]
             p.delete(:format)
             p.delete(:enum)
+            p.delete(:pattern)
             p.compact!
           end
         end

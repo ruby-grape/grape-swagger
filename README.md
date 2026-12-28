@@ -57,6 +57,7 @@
     - [Collection format of arrays ](#collection-format-of-arrays-)
     - [Hiding parameters ](#hiding-parameters-)
     - [Setting a Swagger default value ](#setting-a-swagger-default-value-)
+    - [Parameter pattern ](#parameter-pattern-)
   - [Setting additionalProperties for object-type parameters ](#setting-additionalproperties-for-object-type-parameters-)
     - [Allow any additional properties](#allow-any-additional-properties)
     - [Allow any additional properties of a particular type](#allow-any-additional-properties-of-a-particular-type)
@@ -566,6 +567,7 @@ add_swagger_documentation \
 * [Collection Format](#collection-format)
 * [Hiding parameters](#hiding-parameters)
 * [Setting a Swagger default value](#default-value)
+* [Parameter pattern](#param-pattern)
 * [Setting `additionalProperties` for `object`-type parameters](#additional-properties)
 * [Example parameter value](#param-example)
 * [Response documentation](#response)
@@ -896,6 +898,19 @@ params do
   optional :temperature, type: Integer, desc: 'Temperature of the coffee in Celsius', default: 72
 end
 ```
+
+#### Parameter pattern <a name="param-pattern"></a>
+
+A `pattern` string in the documentation hash of a string parameter documents the regular expression its value has to match. On an array of strings, it is set on the items. Parameters of other types do not get a pattern.
+
+```ruby
+params do
+  requires :zip, type: String, regexp: /\A\d{5}\z/, documentation: { pattern: '^\d{5}$' }
+end
+```
+
+It only documents the parameter; use the `regexp` option of Grape to validate the value. Swagger patterns should follow the JavaScript (ECMA 262) dialect, so write `^` and `$` instead of Ruby's `\A` and `\z`. The pattern has to be a string; a `Regexp` is ignored.
+
 
 ### Setting `additionalProperties` for `object`-type parameters <a name="additional-properties">
 

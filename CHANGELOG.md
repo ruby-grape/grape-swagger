@@ -2,6 +2,7 @@
 
 #### Features
 
+* [#1039](https://github.com/ruby-grape/grape-swagger/pull/1039): Support `pattern` in the documentation of string params and arrays of strings - [@leninworld](https://github.com/leninworld).
 * Your contribution here.
 
 #### Fixes

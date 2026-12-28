@@ -72,6 +72,11 @@ describe 'license hash and custom schema_name_generator in Swagger 2.0' do
   describe 'schema_name_generator' do
     let(:app) do
       stub_const('Pets', Module.new)
+      stub_const('VersionString', Class.new do
+        def self.parse(_value)
+          new
+        end
+      end)
       stub_const('Pets::Owner', Class.new(Grape::Entity) do
         expose :id, documentation: { type: Integer }
       end)
@@ -84,6 +89,10 @@ describe 'license hash and custom schema_name_generator in Swagger 2.0' do
       Class.new(Grape::API) do
         desc 'Fetch a dog' do
           success model: Pets::Dog
+        end
+        params do
+          optional :version, type: VersionString
+          optional :size, type: String, documentation: { type: 'Size' }
         end
         get('/dogs') { {} }
         add_swagger_documentation
@@ -109,6 +118,27 @@ describe 'license hash and custom schema_name_generator in Swagger 2.0' do
       expect(dog.dig('properties', 'name', 'type')).to eq('string')
       expect(dog['properties']).not_to have_key('token')
       expect(dog['required']).to eq(%w[name owner])
+    end
+
+    it 'passes model classes to the generator and preserves other parameter types' do
+      GrapeSwagger.schema_name_generator = ->(model) { "Api#{model.name.split('::').last}" }
+      get '/swagger_doc'
+      document = JSON.parse(last_response.body)
+      operation = document.dig('paths', '/dogs', 'get')
+
+      expect(operation['parameters']).to include(
+        include('name' => 'version', 'type' => 'VersionString'),
+        include('name' => 'size', 'type' => 'Size')
+      )
+      expect(operation.dig('responses', '200', 'schema', '$ref')).to eq('#/definitions/ApiDog')
+      expect(document['definitions']).to have_key('ApiDog')
+    end
+
+    it 'resolves a model named in documentation before calling the generator' do
+      stub_const('NamedPet', Class.new(Grape::Entity))
+      GrapeSwagger.schema_name_generator = ->(model) { "Api#{model.name}" }
+
+      expect(GrapeSwagger::DocMethods::DataType.call(type: 'NamedPet')).to eq('ApiNamedPet')
     end
 
     it 'rejects a non-callable generator at configuration time' do

@@ -48,11 +48,22 @@ module GrapeSwagger
         end
 
         def parse_entity_name(model)
+          model = model.safe_constantize || model if model.is_a?(String) && model.match?(/\A(?:::)?[A-Z]/)
           return model.entity_name if model.respond_to?(:entity_name)
-          # Lowercase names ('string', 'object', ...) are documentation types, never model classes
-          return model.to_s if (model.is_a?(String) || model.is_a?(Symbol)) && model.to_s.match?(/\A[a-z]/)
+          return default_entity_name(model) unless model.is_a?(Class) && GrapeSwagger.model_parsers.find(model)
 
           GrapeSwagger.schema_name_generator.call(model)
+        end
+
+        def default_entity_name(model)
+          name = model.to_s
+          if name.end_with?('::Entity', '::Entities')
+            name.split('::')[0..-2].join('_')
+          elsif name.start_with?('Entity::', 'Entities::', 'Representable::')
+            name.split('::')[1..-1].join('_')
+          else
+            name.split('::').join('_')
+          end
         end
 
         def request_primitive?(type)

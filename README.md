@@ -1595,14 +1595,17 @@ end
 ### Documented class/definition
 
 To customize schema names for all APIs in the process, set a callable at boot
-before generating documentation. It receives the model and returns the definition name.
+before generating documentation. The callable receives a model class with a registered
+parser and returns a definition name. Choose a unique name for each model in a document.
+Models with the same name share the first definition generated.
 
 ```ruby
 GrapeSwagger.schema_name_generator = ->(model) { "Api#{model.to_s.split('::').last}" }
 ```
 
-A model's `entity_name` takes precedence. Lowercase documentation types such as
-`'string'` and `:object` bypass the generator. Assign `nil` to restore default naming.
+A model's `entity_name` takes precedence. Parameter coercion classes and documentation
+types such as `'string'` and `:object` keep their default names. Assign `nil` to restore
+default model naming.
 
 You can set the name of the Entity when being documented via `#entity_name`:
 

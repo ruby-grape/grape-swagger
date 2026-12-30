@@ -50,6 +50,17 @@ RSpec.describe GrapeSwagger::Rake::OapiTasks do
       get('/item') { {} }
       add_swagger_documentation format: :json
     end
+
+    class TwoDocumentedApisByHeader < Grape::API
+      prefix :api
+      %w[v1 v2].each do |api_version|
+        mount(Class.new(Grape::API) do
+          version api_version, using: :header, vendor: 'acme'
+          get('/item') { {} }
+          add_swagger_documentation format: :json
+        end)
+      end
+    end
   end
 
   subject { described_class.new(Api::Base) }
@@ -222,6 +233,10 @@ RSpec.describe GrapeSwagger::Rake::OapiTasks do
     it 'returns one url per version by path' do
       expect(subject.send(:urls_for, Api::TwoVersionsByPath))
         .to match_array ['/api/v1/swagger_doc', '/api/v2/swagger_doc']
+    end
+
+    it 'returns one url for header-versioned APIs that are documented separately' do
+      expect(subject.send(:urls_for, Api::TwoDocumentedApisByHeader)).to eq ['/api/swagger_doc']
     end
   end
 

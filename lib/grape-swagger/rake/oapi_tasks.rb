@@ -12,6 +12,7 @@ module GrapeSwagger
       attr_reader :oapi
 
       DocTarget = Struct.new(:url, :version)
+      private_constant :DocTarget
 
       def initialize(api_class)
         super()
@@ -104,6 +105,7 @@ module GrapeSwagger
         api_class.routes
                  .select { |route| route.path.match?(%r{#{mount_path}(\(\.:?\w+\))?\z}) }
                  .flat_map { |route| targets_for(route) }
+                 .uniq
       end
 
       # the version is part of the URL only for path versioning; other strategies serve one document

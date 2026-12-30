@@ -11,7 +11,14 @@ bundle install
 rake
 ```
 
-Make sure the "Next" section in [CHANGELOG.md](CHANGELOG.md) lists the changes for the release. A release with only placeholder notes is refused. Keep at least one `* Your contribution here.` line in the section (until ruby-gem-release includes #90 and #91), because the workflow removes the placeholder lines and refuses a section that has none.
+The workflow uses the "Next" section in [CHANGELOG.md](CHANGELOG.md) for the GitHub Release notes. Include at least one change. Placeholders are optional and do not count.
+
+To run the tests and RuboCop with the [release bundle](gemfiles/release/Gemfile), use Ruby 3.3 or later:
+
+```
+BUNDLE_GEMFILE=gemfiles/release/Gemfile bundle install
+BUNDLE_GEMFILE=gemfiles/release/Gemfile bundle exec rake
+```
 
 Dispatch the Release workflow from the `master` branch, either from the Actions tab or from the command line. Leave `version` empty to release the version in [lib/grape-swagger/version.rb](lib/grape-swagger/version.rb).
 
@@ -43,7 +50,7 @@ Maintainers set these up once before the first release:
 - A `release` environment in the repository settings, with required reviewers and a deployment branch rule that only allows `master`.
 - Permission for the Actions token to push the release commit and tag to `master`.
 
-Then dispatch the Release workflow once with `dry-run` enabled (`gh workflow run release.yml -f dry-run=true`). It checks Trusted Publishing and the token's push permissions without publishing anything, and waits for the same `release` environment approval as a real run. It does not validate the changelog, so a green dry run does not guarantee the real run passes.
+Then dispatch the Release workflow once with `dry-run` enabled (`gh workflow run release.yml -f dry-run=true`). After the usual approval, it checks Trusted Publishing and push permissions, prepares the changelog, runs the tests, and builds the gem without publishing it.
 
 ### Make an Announcement
 

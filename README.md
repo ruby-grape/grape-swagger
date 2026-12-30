@@ -1975,7 +1975,7 @@ params:
 - store={ true | file_name.json } – save as JSON (optional)
 - resource=resource_name     – get only for this one (optional)
 ```
-For multiversion API it creates several files with following naming: file_name_`API_VERSION`.json
+Files are named `NAME[_RESOURCE][_VERSION].json`. `NAME` is `swagger_doc`, or the `store=` value without `.json` when it is not `true`. `_RESOURCE` is added when `resource=` is given. `_VERSION` is added, one file per version, when the API that calls `add_swagger_documentation` is versioned by path.
 
 #### OpenApi/Swagger Validation
 

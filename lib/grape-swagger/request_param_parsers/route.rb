@@ -4,6 +4,7 @@ module GrapeSwagger
   module RequestParamParsers
     class Route
       DEFAULT_PARAM_TYPE = { required: true, type: 'Integer' }.freeze
+      DEFAULT_WILDCARD_PARAM_TYPE = { required: true, type: 'String' }.freeze
 
       attr_reader :route
 
@@ -133,8 +134,12 @@ module GrapeSwagger
           defined_options = restore_variant_type(defined_options, param, variant_types)
           path_options = path_params[key] || {}
           value = path_options.merge(defined_options)
-          accum[key] = value.empty? ? DEFAULT_PARAM_TYPE : value
+          accum[key] = value.empty? ? default_param_type(key) : value
         end
+      end
+
+      def default_param_type(key)
+        route.path.match?(/\*#{Regexp.escape(key)}\b/) ? DEFAULT_WILDCARD_PARAM_TYPE : DEFAULT_PARAM_TYPE
       end
 
       def restore_variant_type(defined_options, param, variant_types)

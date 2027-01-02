@@ -16,6 +16,14 @@ describe GrapeSwagger::DocMethods::PathString do
       expect(route.path).to eq '/foo/:dynamic/bar'
     end
 
+    specify 'Wildcard segments are documented as path params' do
+      route = Struct.new(:version, :path).new
+      route.path = '/books/*section/:title(.json)'
+      expect(subject.build(route)).to eql ['Book', '/books/{section}/{title}']
+      route.path = '/files/?*path(.json)'
+      expect(subject.build(route)).to eql ['File', '/files/{path}']
+    end
+
     describe 'version' do
       describe 'defaults: given, true' do
         let(:options) { { add_version: true } }

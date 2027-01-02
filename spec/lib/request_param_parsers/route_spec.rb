@@ -20,7 +20,7 @@ describe GrapeSwagger::RequestParamParsers::Route do
     harvested
   end
 
-  let(:route) { instance_double('route', app: nil) }
+  let(:route) { instance_double('route', app: nil, path: '/:id') }
   let(:parser) { described_class.new(route, nil, nil, nil) }
 
   describe '#parse' do

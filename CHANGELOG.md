@@ -6,6 +6,7 @@
 
 #### Fixes
 
+* [#1040](https://github.com/ruby-grape/grape-swagger/pull/1040): Document wildcard segments such as `*section` as path params - [@Salman464](https://github.com/Salman464).
 * Your contribution here.
 
 ### 2.3.1 (2026-12-27)
